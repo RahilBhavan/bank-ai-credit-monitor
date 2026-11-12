@@ -1,0 +1,166 @@
+{
+  "schema_version": "0.1",
+  "issuer_id": "0000000001",
+  "family_id": "synthetic-credit",
+  "facility_id": "synthetic-revolver",
+  "borrower_names": [
+    "Synthetic Example LLC"
+  ],
+  "consolidation_scope": "Borrower consolidated",
+  "source_kind": "synthetic",
+  "source_document_ids": [
+    "07be871dec540ceea4a18a7f05a8b365a1d554c031d278ffcede6f1f1c5d1fc5"
+  ],
+  "root_term": "leverage",
+  "effective_from": "2025-01-01",
+  "effective_to": null,
+  "testing_dates": [
+    "2025-06-30"
+  ],
+  "measurement_period": {
+    "start": "2024-07-01",
+    "end": "2025-06-30"
+  },
+  "terms": [
+    {
+      "term_id": "debt",
+      "name": "Defined funded debt",
+      "kind": "input",
+      "unit": "USD",
+      "value": "600000000",
+      "period": {
+        "kind": "instant",
+        "start": null,
+        "end": "2025-06-30"
+      },
+      "formula": null,
+      "definition_refs": [],
+      "evidence": [
+        {
+          "document_id": "07be871dec540ceea4a18a7f05a8b365a1d554c031d278ffcede6f1f1c5d1fc5",
+          "text_sha256": "c7a1cf6eca49888835b06b72627e5131859f9033666b41db575c3cc391f64f5b",
+          "start_char": 122,
+          "end_char": 172,
+          "quote": "Defined debt is USD 600000000 as of June 30, 2025."
+        }
+      ],
+      "unresolved": [],
+      "cap": null,
+      "eligibility_period": null
+    },
+    {
+      "term_id": "ebitda",
+      "name": "Contractual EBITDA",
+      "kind": "input",
+      "unit": "USD",
+      "value": "200000000",
+      "period": {
+        "kind": "four_quarters",
+        "start": "2024-07-01",
+        "end": "2025-06-30"
+      },
+      "formula": null,
+      "definition_refs": [],
+      "evidence": [
+        {
+          "document_id": "07be871dec540ceea4a18a7f05a8b365a1d554c031d278ffcede6f1f1c5d1fc5",
+          "text_sha256": "c7a1cf6eca49888835b06b72627e5131859f9033666b41db575c3cc391f64f5b",
+          "start_char": 174,
+          "end_char": 249,
+          "quote": "Contractual EBITDA is USD 200000000 for July 1, 2024 through June 30, 2025."
+        }
+      ],
+      "unresolved": [],
+      "cap": null,
+      "eligibility_period": null
+    },
+    {
+      "term_id": "leverage",
+      "name": "Total leverage",
+      "kind": "definition",
+      "unit": "ratio",
+      "value": null,
+      "period": null,
+      "formula": {
+        "op": "divide",
+        "args": [
+          {
+            "ref": "debt"
+          },
+          {
+            "ref": "ebitda"
+          }
+        ]
+      },
+      "definition_refs": [
+        "debt",
+        "ebitda"
+      ],
+      "evidence": [
+        {
+          "document_id": "07be871dec540ceea4a18a7f05a8b365a1d554c031d278ffcede6f1f1c5d1fc5",
+          "text_sha256": "c7a1cf6eca49888835b06b72627e5131859f9033666b41db575c3cc391f64f5b",
+          "start_char": 351,
+          "end_char": 412,
+          "quote": "Total leverage is defined debt divided by contractual EBITDA."
+        }
+      ],
+      "unresolved": [],
+      "cap": null,
+      "eligibility_period": null
+    },
+    {
+      "term_id": "secondary",
+      "name": "Synthetic unaffected indicator",
+      "kind": "definition",
+      "unit": "ratio",
+      "value": null,
+      "period": null,
+      "formula": {
+        "op": "divide",
+        "args": [
+          {
+            "ref": "debt"
+          },
+          {
+            "ref": "debt"
+          }
+        ]
+      },
+      "definition_refs": [
+        "debt"
+      ],
+      "evidence": [
+        {
+          "document_id": "07be871dec540ceea4a18a7f05a8b365a1d554c031d278ffcede6f1f1c5d1fc5",
+          "text_sha256": "c7a1cf6eca49888835b06b72627e5131859f9033666b41db575c3cc391f64f5b",
+          "start_char": 848,
+          "end_char": 914,
+          "quote": "Secondary draft indicator is defined debt divided by defined debt."
+        }
+      ],
+      "unresolved": [],
+      "cap": null,
+      "eligibility_period": null
+    }
+  ],
+  "thresholds": [
+    {
+      "start": "2025-01-01",
+      "end": null,
+      "comparator": "<=",
+      "value": "3.50",
+      "evidence": [
+        {
+          "document_id": "07be871dec540ceea4a18a7f05a8b365a1d554c031d278ffcede6f1f1c5d1fc5",
+          "text_sha256": "c7a1cf6eca49888835b06b72627e5131859f9033666b41db575c3cc391f64f5b",
+          "start_char": 631,
+          "end_char": 685,
+          "quote": "January 1, 2025 through September 30, 2025 | 3.50:1.00"
+        }
+      ]
+    }
+  ],
+  "exceptions": [],
+  "unresolved": []
+}

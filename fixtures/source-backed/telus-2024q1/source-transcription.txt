@@ -1,0 +1,24 @@
+Developer transcription from SEC web-reader, not original HTML. Printed page 18, reconciliation and footnotes; source opening states USD presentation.
+unit USD_millions
+cash_offset_limit 150
+cash_limit_note: cash reduction is limited to 150 million under the issuer-described agreement.
+denominator_basis: trailing twelve months with additional agreement adjustments.
+period 2024-03-31
+credit 1436
+contingent 7
+put_liability 57
+cash_offset 150
+published_net_debt 1350
+base_ebitda 594
+agreement_adjustment -129
+issuer_ratio 2.9
+period 2023-12-31
+credit 1463
+contingent 7
+put_liability 68
+cash_offset 127
+published_net_debt 1411
+base_ebitda 582
+agreement_adjustment -84
+issuer_ratio 2.8
+Context: management states a target range; no contractual trigger or independently established compliance is inferred here.

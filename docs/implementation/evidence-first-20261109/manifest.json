@@ -1,0 +1,27 @@
+[
+  {
+    "path": "/home/rahil/.t3/projects/main/exports/bank-ai-council-20261109/evidence-first/SOURCES.md",
+    "sha256": "cd2af8fc955f6d6fc5e5e1d814dbeb72324a8fe2ea194e23d4ce2914b95a6e05",
+    "words": 376
+  },
+  {
+    "path": "/home/rahil/.t3/projects/main/exports/bank-ai-council-20261109/evidence-first/bank-ai-advisor-assistant.md",
+    "sha256": "e4e034975073796a8b5244711d055eac700ddbfe99e5ef843588cfe7d6304ef0",
+    "words": 773
+  },
+  {
+    "path": "/home/rahil/.t3/projects/main/exports/bank-ai-council-20261109/evidence-first/bank-ai-agent-runtime.md",
+    "sha256": "197f2b42f594cb2cfc18cb5f470aaca90ddd7f728ab8cbc7333d296f73202a95",
+    "words": 747
+  },
+  {
+    "path": "/home/rahil/.t3/projects/main/exports/bank-ai-council-20261109/evidence-first/bank-ai-credit-monitor.md",
+    "sha256": "d57788de709c1e5e2593f8d339847d3a0fe18e31a020afc0bdf40b1a5fe2b14d",
+    "words": 767
+  },
+  {
+    "path": "/home/rahil/.t3/projects/main/exports/bank-ai-council-20261109/evidence-first/bank-ai-fraud-investigation.md",
+    "sha256": "77a66a2be0df82cfa5c5cea3273cf2758418b7e9a3ef5fc5cff184107741f22e",
+    "words": 704
+  }
+]

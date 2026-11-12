@@ -1,0 +1,277 @@
+{
+  "schema_version": "published-ratio.v1",
+  "issuer_id": "0001825155",
+  "formula_id": "telus-displayed-credit-reconciliation-v1",
+  "formula": {
+    "op": "divide",
+    "args": [
+      {
+        "op": "subtract",
+        "args": [
+          {
+            "op": "sum",
+            "args": [
+              {
+                "ref": "credit"
+              },
+              {
+                "ref": "contingent"
+              },
+              {
+                "ref": "put_liability"
+              }
+            ]
+          },
+          {
+            "op": "min",
+            "args": [
+              {
+                "ref": "cash_offset"
+              },
+              {
+                "ref": "cash_offset_limit"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "op": "sum",
+        "args": [
+          {
+            "ref": "base_ebitda"
+          },
+          {
+            "ref": "agreement_adjustment"
+          }
+        ]
+      }
+    ]
+  },
+  "unit": "USD_millions",
+  "unit_span": {
+    "start": 151,
+    "end": 168,
+    "quote": "unit USD_millions"
+  },
+  "cash_offset_limit": {
+    "value": "150",
+    "span": {
+      "start": 169,
+      "end": 190,
+      "quote": "cash_offset_limit 150"
+    }
+  },
+  "cap_note_span": {
+    "start": 191,
+    "end": 286,
+    "quote": "cash_limit_note: cash reduction is limited to 150 million under the issuer-described agreement."
+  },
+  "denominator_span": {
+    "start": 287,
+    "end": 367,
+    "quote": "denominator_basis: trailing twelve months with additional agreement adjustments."
+  },
+  "rounding": "nearest_one_decimal_half_up",
+  "periods": [
+    {
+      "period": "2024-03-31",
+      "period_span": {
+        "start": 368,
+        "end": 385,
+        "quote": "period 2024-03-31"
+      },
+      "fields": {
+        "credit": {
+          "value": "1436",
+          "span": {
+            "start": 386,
+            "end": 397,
+            "quote": "credit 1436"
+          },
+          "period": "2024-03-31",
+          "measurement": "instant",
+          "original_locator": "printed p18, reconciliation row credit, column 2024-03-31"
+        },
+        "contingent": {
+          "value": "7",
+          "span": {
+            "start": 398,
+            "end": 410,
+            "quote": "contingent 7"
+          },
+          "period": "2024-03-31",
+          "measurement": "instant",
+          "original_locator": "printed p18, reconciliation row contingent, column 2024-03-31"
+        },
+        "put_liability": {
+          "value": "57",
+          "span": {
+            "start": 411,
+            "end": 427,
+            "quote": "put_liability 57"
+          },
+          "period": "2024-03-31",
+          "measurement": "instant",
+          "original_locator": "printed p18, reconciliation row put_liability, column 2024-03-31"
+        },
+        "cash_offset": {
+          "value": "150",
+          "span": {
+            "start": 428,
+            "end": 443,
+            "quote": "cash_offset 150"
+          },
+          "period": "2024-03-31",
+          "measurement": "instant",
+          "original_locator": "printed p18, reconciliation row cash_offset, column 2024-03-31"
+        },
+        "published_net_debt": {
+          "value": "1350",
+          "span": {
+            "start": 444,
+            "end": 467,
+            "quote": "published_net_debt 1350"
+          },
+          "period": "2024-03-31",
+          "measurement": "instant",
+          "original_locator": "printed p18, reconciliation row published_net_debt, column 2024-03-31"
+        },
+        "base_ebitda": {
+          "value": "594",
+          "span": {
+            "start": 468,
+            "end": 483,
+            "quote": "base_ebitda 594"
+          },
+          "period": "2024-03-31",
+          "measurement": "trailing_12_months",
+          "original_locator": "printed p18, reconciliation row base_ebitda, column 2024-03-31"
+        },
+        "agreement_adjustment": {
+          "value": "-129",
+          "span": {
+            "start": 484,
+            "end": 509,
+            "quote": "agreement_adjustment -129"
+          },
+          "period": "2024-03-31",
+          "measurement": "trailing_12_months",
+          "original_locator": "printed p18, reconciliation row agreement_adjustment, column 2024-03-31"
+        },
+        "issuer_ratio": {
+          "value": "2.9",
+          "span": {
+            "start": 510,
+            "end": 526,
+            "quote": "issuer_ratio 2.9"
+          },
+          "period": "2024-03-31",
+          "measurement": "instant",
+          "original_locator": "printed p18, reconciliation row issuer_ratio, column 2024-03-31"
+        }
+      }
+    },
+    {
+      "period": "2023-12-31",
+      "period_span": {
+        "start": 527,
+        "end": 544,
+        "quote": "period 2023-12-31"
+      },
+      "fields": {
+        "credit": {
+          "value": "1463",
+          "span": {
+            "start": 545,
+            "end": 556,
+            "quote": "credit 1463"
+          },
+          "period": "2023-12-31",
+          "measurement": "instant",
+          "original_locator": "printed p18, reconciliation row credit, column 2023-12-31"
+        },
+        "contingent": {
+          "value": "7",
+          "span": {
+            "start": 557,
+            "end": 569,
+            "quote": "contingent 7"
+          },
+          "period": "2023-12-31",
+          "measurement": "instant",
+          "original_locator": "printed p18, reconciliation row contingent, column 2023-12-31"
+        },
+        "put_liability": {
+          "value": "68",
+          "span": {
+            "start": 570,
+            "end": 586,
+            "quote": "put_liability 68"
+          },
+          "period": "2023-12-31",
+          "measurement": "instant",
+          "original_locator": "printed p18, reconciliation row put_liability, column 2023-12-31"
+        },
+        "cash_offset": {
+          "value": "127",
+          "span": {
+            "start": 587,
+            "end": 602,
+            "quote": "cash_offset 127"
+          },
+          "period": "2023-12-31",
+          "measurement": "instant",
+          "original_locator": "printed p18, reconciliation row cash_offset, column 2023-12-31"
+        },
+        "published_net_debt": {
+          "value": "1411",
+          "span": {
+            "start": 603,
+            "end": 626,
+            "quote": "published_net_debt 1411"
+          },
+          "period": "2023-12-31",
+          "measurement": "instant",
+          "original_locator": "printed p18, reconciliation row published_net_debt, column 2023-12-31"
+        },
+        "base_ebitda": {
+          "value": "582",
+          "span": {
+            "start": 627,
+            "end": 642,
+            "quote": "base_ebitda 582"
+          },
+          "period": "2023-12-31",
+          "measurement": "trailing_12_months",
+          "original_locator": "printed p18, reconciliation row base_ebitda, column 2023-12-31"
+        },
+        "agreement_adjustment": {
+          "value": "-84",
+          "span": {
+            "start": 643,
+            "end": 667,
+            "quote": "agreement_adjustment -84"
+          },
+          "period": "2023-12-31",
+          "measurement": "trailing_12_months",
+          "original_locator": "printed p18, reconciliation row agreement_adjustment, column 2023-12-31"
+        },
+        "issuer_ratio": {
+          "value": "2.8",
+          "span": {
+            "start": 668,
+            "end": 684,
+            "quote": "issuer_ratio 2.8"
+          },
+          "period": "2023-12-31",
+          "measurement": "instant",
+          "original_locator": "printed p18, reconciliation row issuer_ratio, column 2023-12-31"
+        }
+      }
+    }
+  ],
+  "exposure": "development_exposed",
+  "independent_transcription": "pending",
+  "operative_contract_review": "pending"
+}

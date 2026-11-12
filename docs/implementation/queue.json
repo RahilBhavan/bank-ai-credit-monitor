@@ -1,0 +1,395 @@
+{
+  "schema_version": 1,
+  "scope": "Local flagship engineering S1-S5; S6 measurement tooling; S7 local contract; final integrated acceptance and delivery. No research-extension auto-expansion.",
+  "model": "gpt-6.1-sol",
+  "max_corrective_passes_per_slice": 1,
+  "slices": [
+    {
+      "id": "S1",
+      "depends_on": [],
+      "criteria": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-5",
+        "AC-6",
+        "AC-9",
+        "AC-10",
+        "AC-11"
+      ],
+      "title": "Standalone evidence-to-investigation CLI",
+      "outcome": "Implement CREDIT-S1 from BUILD-PLAN: actual source manifest/representation, predecessor/amendment source spans, deterministic commitment delta, uncomputed real covenant, offline export/verify. Prove duplicate/restart, tamper, temporal cutoff and partial acquisition; never pretend synthetic text is a fetched SEC original.",
+      "cases": [
+        "C01",
+        "C03",
+        "C06",
+        "C09",
+        "C10",
+        "C11"
+      ]
+    },
+    {
+      "id": "S2",
+      "depends_on": [
+        "S1"
+      ],
+      "criteria": [
+        "AC-2",
+        "AC-3",
+        "AC-5",
+        "AC-9"
+      ],
+      "title": "Agreement terms, approvals and definition graph",
+      "outcome": "Implement redline/table-aware extraction records, definition dependency closure, approved versions/exceptions/testing intervals and invalidation. Human review API and synthetic positive formula interpreter. Real extracted terms remain proposals until a qualified person approves.",
+      "cases": [
+        "C02",
+        "C03",
+        "C05",
+        "C09"
+      ]
+    },
+    {
+      "id": "S3",
+      "depends_on": [
+        "S1"
+      ],
+      "criteria": [
+        "AC-4",
+        "AC-5",
+        "AC-6"
+      ],
+      "title": "Comparable financial facts",
+      "outcome": "Implement exact entity/unit/sign/period/context selection, revision and availability history, reviewed metrics adapter/reuse with licenses and pinned compatibility. Apple FCF positive plus mismatches; no GEO accounting proxy for contractual EBITDA.",
+      "cases": [
+        "C04",
+        "C05",
+        "C06"
+      ]
+    },
+    {
+      "id": "S3-PUBLISHED",
+      "depends_on": [
+        "S3"
+      ],
+      "criteria": [
+        "AC-13",
+        "AC-5",
+        "AC-6"
+      ],
+      "title": "Published ratio reconstruction, separate evidence tier",
+      "outcome": "CREDIT-U1: capture/hash TELUS March 2024 issuer reconciliation with surrounding footnote/period/availability evidence. Reproduce both disclosed one-decimal ratios from exact displayed components and source-bound formula; missing adjustment/cash cap/period or naive EBITDA mapping unresolved. Preserve Apple accounting and GEO abstention. Independent transcription and operative agreement review pending, not tier-two validation. Author fixtures/tests before behavior.",
+      "cases": [
+        "C12",
+        "C04",
+        "C03"
+      ]
+    },
+    {
+      "id": "CREDIT-E1",
+      "depends_on": [
+        "S3-PUBLISHED"
+      ],
+      "criteria": [
+        "AC-17"
+      ],
+      "title": "External financial-reasoning component evidence",
+      "outcome": "Check FinQA/ConvFinQA author repository versions, license/data/access/schema/grammar/resource feasibility before bounded acquisition. Build immutable allow-list input adapter separating private external program/answer provenance; adversarial gold-key injection, swapped issuer/period and arithmetic-unit checks. Use exposed development labels first; execution-oracle checks are distinct from predicted-program/execution accuracy. Unsupported operators stay in denominators with typed refusal. Compare current deterministic baseline and model on identical observable inputs only if authorized model available; otherwise model pending. No external submissions, private-test answer claims, secret holdout or contractual validation. Record actual builder/annotator/model and exposure.",
+      "cases": [
+        "C17"
+      ]
+    },
+    {
+      "id": "S4-DEPS",
+      "depends_on": [
+        "S2",
+        "S3-PUBLISHED",
+        "CREDIT-E1"
+      ],
+      "criteria": [
+        "AC-14",
+        "AC-3",
+        "AC-6",
+        "AC-9"
+      ],
+      "title": "Formula and amendment dependency impact",
+      "outcome": "CREDIT-U2: versioned source/issuer/facility-bound typed acyclic formula graph, reviewer/effective/availability intervals; reject unknown/cyclic/superseded/unapproved mappings. Synthetic amendment invalidates transitive dependent draft calculations/claims/review obligations, retaining unaffected draft hashes without preserving stale approval. Prove both availability/effectiveness orderings; same-borrower real amendment-to-ratio review pending. CREDIT-E2: normative approved graph with development-only one-change mutation catalogue, expected impact authored before execution. Hold facts fixed for definition mutations and definitions fixed for source/period changes. Emit minimal dependency slice and cause definition/source revision/applicability/input/reviewer approval; unchanged result requires explicit irrelevant/inapplicable explanation. Test same-result source change still invalidates authority, cycles, missing predecessor, late restatement and ambiguous definition; synthetic transformations never real events.",
+      "cases": [
+        "C13",
+        "C14",
+        "C05",
+        "C06"
+      ]
+    },
+    {
+      "id": "S4",
+      "depends_on": [
+        "S4-DEPS"
+      ],
+      "criteria": [
+        "AC-7"
+      ],
+      "title": "Comparison, complete queue and ranking",
+      "outcome": "Implement conservative change inventory/alignment and rank baseline/reasons, reviewer overrides, full inventory and missing coverage items. Implement independent-label imports, exact ranking/miss metrics and comparison output with pending label state. Do not claim independent importance quality. CREDIT-U3: freeze full candidate universe including omissions; B0 deterministic, B1 retrieval plus generic summary, proposed dependency/credit-impact ranking; independent practitioner labels blinded to model output, micro/issuer-family macro recall/workload/unsupported claims and all misses. No risk-probability or utility superiority claims without evidence.",
+      "cases": [
+        "C07",
+        "C10"
+      ]
+    },
+    {
+      "id": "S5-MODEL",
+      "depends_on": [
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "criteria": [
+        "AC-2",
+        "AC-3",
+        "AC-5",
+        "AC-8",
+        "AC-10"
+      ],
+      "title": "Restricted model proposal boundary",
+      "outcome": "Implement provider-neutral structured proposal/tool loop, validation, bounded calls, errors/cancellation, immutable model/prompt records and replay backend; model cannot approve or invent calculation values. Prove multi-document evidence, malicious tool output/document, provider failure and benign useful proposals in recorded/synthetic tests. Live provider needs Q4; no new API spend.",
+      "cases": [
+        "C02",
+        "C03",
+        "C08",
+        "C10"
+      ]
+    },
+    {
+      "id": "S5-MEMO",
+      "depends_on": [
+        "S5-MODEL"
+      ],
+      "criteria": [
+        "AC-8",
+        "AC-9",
+        "AC-11"
+      ],
+      "title": "Claim-reviewed memo and recovery",
+      "outcome": "Implement atomized claims, supporting/contrary evidence and questions, review events/revision conflicts, dependent invalidation, partial-failure recovery and complete replay/export; test unsupported assertions and concurrent edits.",
+      "cases": [
+        "C08",
+        "C09",
+        "C11"
+      ]
+    },
+    {
+      "id": "S5-UI",
+      "depends_on": [
+        "S5-MEMO"
+      ],
+      "criteria": [
+        "AC-2",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11"
+      ],
+      "title": "Local analyst interface",
+      "outcome": "Read design routing/skills and build the complete local workflow: source/period selection, term approval, financial facts/calculations, complete queue, memo/unknown disposition/history, local export/replay. Show loading/empty/error/partial/stale states. Exercise real UI flows at desktop/mobile widths with allowed tools. No public deployment.",
+      "cases": [
+        "C01",
+        "C03",
+        "C04",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11"
+      ]
+    },
+    {
+      "id": "S6-TOOLS",
+      "depends_on": [
+        "S5-MEMO"
+      ],
+      "criteria": [
+        "AC-7",
+        "AC-12"
+      ],
+      "title": "Benchmark and human study tooling",
+      "outcome": "Implement manifests/splits/exposure leakage checks, field/span/semantic/numeric/ranking metrics, provenance-preserving reviewer label import/adjudication, baseline/ablation harness, blank study packets and paired/counterbalanced analysis. Reject fake independent labels and report missing human observations not_evaluated. AC-12 tooling coverage never means the human study was completed.",
+      "cases": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11"
+      ]
+    },
+    {
+      "id": "S6-SEALED",
+      "depends_on": [
+        "S6-TOOLS"
+      ],
+      "criteria": [
+        "AC-15",
+        "AC-7",
+        "AC-12"
+      ],
+      "title": "Sealed published-ratio cohort protocol",
+      "outcome": "CREDIT-F1: build pre-search inclusion/exclusion/coverage manifest, issuer/family connected-component splits, independent-custodian commitments, formula/prompt freeze, reveal/run-once/exposure receipts and contamination checks. Proposed >=12 unseen issuers / >=3 observable agreement-sector families / >=2 periods plus incomplete negatives; not a power claim. Exclude exposed TELUS/GEO/Apple and all exposed cases. No custodian or insufficient evidence means developer_evaluated_only, never sealed success; external cohort, practitioner importance labels and operative review stay pending.",
+      "cases": [
+        "C15"
+      ]
+    },
+    {
+      "id": "S7-LOCAL",
+      "depends_on": [
+        "S5-MEMO"
+      ],
+      "criteria": [
+        "AC-9",
+        "AC-10",
+        "AC-16"
+      ],
+      "title": "Optional runtime local boundary",
+      "outcome": "CREDIT-U4/F2: implement passive credit-evidence.import.v1 with manifest/source bytes/spans, issuer/as-of, atomic claims, formula refs and unresolved items. No approval/identity/instructions. Runtime separately assigns local IDs/ACLs and creates case-proposal.v2; import sent directly to actions:execute fails. Local stub/paired fixtures prove changed source/review invalidation, stale/unsupported denial, idempotency/expiry/revocation/unknown outcome, never actual sibling effects. Retire old credit-review.v0.1 command recommendation; preserve historical schemas/snapshots. No sibling edit or external write.",
+      "cases": [
+        "C09",
+        "C10",
+        "C16"
+      ]
+    },
+    {
+      "id": "S8-ACCEPTANCE",
+      "depends_on": [
+        "S5-UI",
+        "S6-TOOLS",
+        "S7-LOCAL",
+        "S6-SEALED"
+      ],
+      "criteria": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16",
+        "AC-17"
+      ],
+      "title": "Integrated acceptance and threat checks",
+      "outcome": "Exercise current-source CLI/local UI and real-source workflows; all C01-C11 including recovery, errors and hostile inputs. Freeze current implementation/source and acceptance report. Map every AC to actual pass/partial/pending; AC-12 remains pending absent real humans. Audit security/financial invariants, fix only evidenced findings, no weakened criteria. Include council upgrade finding dispositions, exact source/version migration receipts and three evidence tiers. No sealed/operative/importance/model/human outcome claim without its separate evidence. CREDIT-E3: reproducible bundle of actual-source reconstruction, legitimate abstention and clearly synthetic executable amendment-impact regression. Include unaided candidate mapping-change drill as unobserved until performed. Financial reasoning, ratio reconstruction and operative-contract validity reported separately.",
+      "cases": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17"
+      ]
+    },
+    {
+      "id": "S9-HANDOFF",
+      "depends_on": [
+        "S8-ACCEPTANCE"
+      ],
+      "criteria": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16",
+        "AC-17"
+      ],
+      "title": "Reproducible delivery and honest claim ledger",
+      "outcome": "Write run/restore/demo guide, exact clean-local reproduction, implemented-feature map, final source/evidence checksums, portfolio ledger and remaining practitioner/user/provider/rights/runtime review packet. Verify current fresh local session and no unauthorized side effects. Stop build schedule; report engineering complete with explicit human validation pending, never full validated. Include council upgrade finding dispositions, exact source/version migration receipts and three evidence tiers. No sealed/operative/importance/model/human outcome claim without its separate evidence. CREDIT-E3: reproducible bundle of actual-source reconstruction, legitimate abstention and clearly synthetic executable amendment-impact regression. Include unaided candidate mapping-change drill as unobserved until performed. Financial reasoning, ratio reconstruction and operative-contract validity reported separately.",
+      "cases": [
+        "C01",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17"
+      ]
+    }
+  ],
+  "human_gates": [
+    {
+      "id": "H-DOMAIN",
+      "question": "Q2/Q8",
+      "status": "pending",
+      "required": "Qualified verification of operative contract, definition/mapping/input approvals and independent importance/semantic labels."
+    },
+    {
+      "id": "H-STUDY",
+      "question": "Q1/Q7",
+      "status": "pending",
+      "required": "Observed consented counterbalanced analyst study and defensible uncertainty; AC-12 remains not_evaluated without it."
+    },
+    {
+      "id": "H-RIGHTS",
+      "question": "Q3",
+      "status": "pending",
+      "required": "Public redistribution/retention rights; keep full local source archives out of public artifacts pending review."
+    },
+    {
+      "id": "H-PROVIDER",
+      "question": "Q4",
+      "status": "pending",
+      "required": "Explicit provider/data egress/spend choice and real model-bearing checks; adapter/replay is not live performance proof."
+    },
+    {
+      "id": "H-RUNTIME",
+      "question": "Q10",
+      "status": "pending",
+      "required": "Both project owners agree schema and prove actual sandbox commit/denial; local stub is not cross-project proof."
+    },
+    {
+      "id": "H-COHORT",
+      "question": "Q7/CREDIT-F1",
+      "status": "pending",
+      "required": "Independent custodian selects and seals previously unseen issuer/family ratio cohort before developer search/tuning; owns oracle/reveal/exposure evidence. Proposed coverage floor is not guaranteed or statistical power."
+    }
+  ]
+}

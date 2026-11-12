@@ -1,0 +1,28 @@
+{
+  "schema_version": "0.1",
+  "issuer": {
+    "cik": "0000000001",
+    "legal_name": "SYNTHETIC EXAMPLE \u2014 not a real company"
+  },
+  "family_id": "synthetic-credit",
+  "currency": "USD",
+  "documents": [
+    {
+      "accession": "0000000001-25-000001",
+      "filename": "source.htm",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1/000000000125000001/source.htm",
+      "path": "source.htm",
+      "sha256": "fccd9615e07e093d700d3f59708336fc7db53cf266407d27c9993d686ddc1261",
+      "representation": "synthetic_html",
+      "role": "predecessor",
+      "filed_date": "2025-07-17",
+      "captured_at": "2026-11-09T16:00:00+00:00",
+      "source_kind": "synthetic",
+      "coverage": "complete_document",
+      "predecessors": [],
+      "report_period": null,
+      "event_date": "2025-07-14",
+      "availability_basis": "filing_date_conservative"
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+"""Atomic local memo export and pure offline source/arithmetic replay. No model/network."""
+from contextlib import closing
+from hashlib import sha256
+import json,os,re,shutil,tempfile
+from copy import deepcopy
+from pathlib import Path
+from .evidence import CreditError,canonical,fingerprint,normalize,read_json
+from .memo import MemoService,render_memo
+
+
+def export_memo(store,key,out):
+    out=Path(out).resolve()
+    if out.exists():raise CreditError('memo_export_exists','Use fresh export directory')
+    service=MemoService(store);view=service.get(key);body=view['body'];docs=[d for d in store.documents(body['context']['issuer_id']) if d['family_id']==body['context']['family_id']]
+    with closing(store.connect()) as db:
+        versions=[{'revision':r[0],'body':json.loads(r[1]),'body_hash':r[2]} for r in db.execute('SELECT revision,data,data_hash FROM memo_versions WHERE memo_id=? ORDER BY revision',(key,))]
+    calculations={}
+    for version in versions:calculations.update(service.view(key,version['revision'],version['body'])['calculations'])
+    records=[]
+    for result in calculations.values():
+        ref=result['reference'];raw=result['record'];receipt={'reference':ref,'record':raw}
+        if ref['kind']=='contract':
+            from .term_store import TermService
+            receipt['proposal']=TermService(store).get(raw['version_id'])['proposal']
+        elif ref['kind']=='accounting':
+            ids=set()
+            for part in raw['inputs'].values():
+                if part.get('fact'):ids.add(part['fact']['fact_id'])
+                ids.update(r['fact_id'] for r in part['history']+part['rejected'])
+            receipt['facts']=[r for r in service.financial.records() if r['fact_id'] in ids]
+        else:
+            payload=json.loads(store.blob(raw['input_hash']))
+            with closing(store.connect()) as db:stamp=db.execute('SELECT ingested_at FROM published_inputs WHERE id=?',(raw['input_hash'],)).fetchone()[0]
+            receipt['payload']={**payload,'input_hash':raw['input_hash'],'ingested_at':stamp}
+        records.append(receipt)
+    packet={'schema_version':'memo-replay.v1','view':view,'documents':docs,'calculation_receipts':records,'review_history':service.history(key),'versions':versions,'evidence_meaning':'source integrity and recorded arithmetic; not independent domain/identity validation'}
+    out.parent.mkdir(parents=True,exist_ok=True);stage=Path(tempfile.mkdtemp(prefix='.memo-stage-',dir=out.parent))
+    try:
+        (stage/'blobs').mkdir()
+        for doc in docs:
+            for field in ['sha256','text_sha256']:(stage/'blobs'/doc[field]).write_bytes(store.blob(doc[field]))
+        (stage/'memo.json').write_text(canonical(packet)+'\n');(stage/'memo.md').write_text(render_memo(view))
+        files={str(p.relative_to(stage)):sha256(p.read_bytes()).hexdigest() for p in stage.rglob('*') if p.is_file()}
+        (stage/'manifest.json').write_text(canonical({'schema_version':'memo-export.v1','files':files})+'\n')
+        for path in stage.rglob('*'):
+            if path.is_file():
+                with path.open('rb') as handle:os.fsync(handle.fileno())
+        os.rename(stage,out)
+    finally:
+        if stage.exists():shutil.rmtree(stage)
+    return {'status':'exported','memo_id':key,'revision':view['revision'],'out':str(out),'memo_status':view['status'],'human_validation':'pending'}
+
+
+def verify_memo(out):
+    from .evidence import local_file
+    out=Path(out).resolve();manifest=read_json(out/'manifest.json')
+    if set(manifest)!={'schema_version','files'} or manifest['schema_version']!='memo-export.v1' or not {'memo.json','memo.md'}<=set(manifest['files']):raise CreditError('invalid_memo_export','Unknown export manifest')
+    if len(manifest['files'])>1000:raise CreditError('invalid_memo_export','Bounded bundle required')
+    for name,expected in manifest['files'].items():
+        path=local_file(out,name)
+        if path.is_symlink() or not path.is_file() or path.stat().st_size>32*1024*1024 or sha256(path.read_bytes()).hexdigest()!=expected:raise CreditError('memo_export_tampered','Export file differs')
+    packet=read_json(out/'memo.json',32*1024*1024)
+    if packet['schema_version']!='memo-replay.v1':raise CreditError('invalid_memo_export','Unknown replay schema')
+    docs={d['document_id']:d for d in packet['documents']};texts={}
+    for doc in docs.values():
+        for field in ['sha256','text_sha256']:
+            name='blobs/'+str(doc[field])
+            if not re.fullmatch(r'blobs/[a-f0-9]{64}',name) or name not in manifest['files']:raise CreditError('invalid_memo_export','Content-addressed listed source required')
+        raw=local_file(out,'blobs/'+doc['sha256']).read_bytes();text=local_file(out,'blobs/'+doc['text_sha256']).read_bytes()
+        if sha256(raw).hexdigest()!=doc['sha256'] or sha256(text).hexdigest()!=doc['text_sha256']:raise CreditError('memo_export_source_mismatch','Source hash differs')
+        normalized,_=normalize(raw,doc['representation'])
+        if normalized.encode()!=text:raise CreditError('memo_export_parser_mismatch','Normalization differs from archived text')
+        texts[doc['document_id']]=text.decode()
+    view=packet['view'];body=view['body']
+    if fingerprint(body)!=view['body_hash']:raise CreditError('memo_export_body_mismatch','Memo body differs')
+    for claim in body['claims']:
+        for span in claim['evidence']+claim['contrary_evidence']:
+            d=docs.get(span['document_id']);text=texts.get(span['document_id'],'')
+            if not d or d['text_sha256']!=span['text_sha256'] or text[span['start_char']:span['end_char']]!=span['quote']:raise CreditError('memo_export_span_mismatch','Claim evidence differs')
+    for version in packet['versions']:
+        if fingerprint(version['body'])!=version['body_hash']:raise CreditError('memo_export_history_mismatch','Historical body changed')
+    by_revision={v['revision']:v['body_hash'] for v in packet['versions']}
+    if by_revision.get(view['revision'])!=view['body_hash'] or any(e['body_hash']!=by_revision.get(e['revision']) for e in packet['review_history']):raise CreditError('memo_export_history_mismatch','Review events differ from revisions')
+    references={fingerprint(r) for c in body['claims'] for r in c['calculation_refs']}
+    if set(view['calculations'])!=references:raise CreditError('memo_export_math_mismatch','Rendered calculation references differ')
+    receipts={fingerprint(r['reference']):r for r in packet['calculation_receipts']}
+    if len(receipts)!=len(packet['calculation_receipts']):raise CreditError('memo_export_math_mismatch','Duplicate receipts')
+    for refkey,display in view['calculations'].items():
+        receipt=receipts.get(refkey)
+        if not receipt or receipt['record']!=display['record']:raise CreditError('memo_export_math_mismatch','Display not bound to receipt')
+        raw=receipt['record'];expected=None if display['status'] in {'stale','uncomputed'} else raw.get('value')
+        if display['value']!=expected or display['published_periods']!=(raw.get('periods',[]) if display['status']!='stale' else []):raise CreditError('memo_export_math_mismatch','Displayed numbers differ')
+    for receipt in packet['calculation_receipts']:
+        ref=receipt['reference'];record=receipt['record'];unsigned={k:v for k,v in record.items() if k!='calculation_id'}
+        if fingerprint(unsigned)!=ref['id']:raise CreditError('memo_export_math_mismatch','Receipt identity differs')
+        ref=receipt['reference'];raw=receipt['record']
+        if ref['kind']=='contract':
+            from .terms import evaluate
+            result=evaluate(receipt['proposal'],raw['testing_date'])
+            if raw['status']=='computed' and (result['status']!='computed' or result['value']!=raw['value'] or result['formula_trace']!=raw['formula_trace']):raise CreditError('memo_export_math_mismatch','Contract draft arithmetic differs')
+            if raw['status']=='uncomputed' and raw['value'] is not None:raise CreditError('memo_export_math_mismatch','Uncomputed has a value')
+        elif ref['kind']=='accounting':
+            from .financial import calculate
+            result=calculate(receipt['facts'],raw['issuer_id'],raw['start'],raw['end'],raw['as_of'],raw['mode'],raw['source_kind'])
+            if fingerprint(result)!=ref['id']:raise CreditError('memo_export_math_mismatch','Accounting replay differs')
+        else:
+            from .published import reconstruct
+            payload=deepcopy(receipt['payload'])
+            if fingerprint({k:payload[k] for k in ['manifest','source','index','oracle']})!=raw['input_hash']:raise CreditError('memo_export_math_mismatch','Published input content hash differs')
+            # Original result v1 retained source field iteration order in field_spans.
+            # Canonical JSON sorts mapping keys; restore that recorded order without
+            # changing source bytes, fields, spans, formula, arithmetic or result ID.
+            periods={p['period']:p for p in raw['periods']}
+            if raw['status']=='reproduced':
+                for period in payload['oracle']['periods']:
+                    fields=period['fields'];ordered={}
+                    for span in periods[period['period']]['field_spans']:
+                        matches=[k for k,v in fields.items() if v['span']==span]
+                        if len(matches)!=1 or matches[0] in ordered:raise CreditError('memo_export_math_mismatch','Published span ordering is not a field permutation')
+                        ordered[matches[0]]=fields[matches[0]]
+                    if set(ordered)!=set(fields):raise CreditError('memo_export_math_mismatch','Published receipt omits field spans')
+                    period['fields']=ordered
+            result=reconstruct(payload,raw['as_of'],raw['mode'])
+            if fingerprint(result)!=ref['id']:raise CreditError('memo_export_math_mismatch','Published reconstruction differs')
+    if render_memo(view)!=(out/'memo.md').read_text():raise CreditError('memo_export_render_mismatch','Rendered memo differs')
+    return {'status':'verified','memo_id':view['memo_id'],'revision':view['revision'],'claims':len(body['claims']),'calculation_receipts':len(packet['calculation_receipts']),
+            'human_validation':'pending','notice':'Offline source/arithmetic replay, not independent approval, semantic or operative validity'}

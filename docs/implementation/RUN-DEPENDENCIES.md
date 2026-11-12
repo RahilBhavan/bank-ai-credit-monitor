@@ -1,0 +1,13 @@
+# Executable amendment-impact regression
+
+S4-DEPS uses S2's source-bound term versions, operator decisions and typed exact interpreter. It adds no approval authority. `dependency-capture --version <id> --testing-date <date> --as-of <timestamp> --mode source_available|system_known` creates an immutable `formula-dependency.v1` capture; `dependency-graph --id <id>` reads history. `dependency-replay --graph <id> ...` checks current source/review authority. Superseded terms cannot create fresh normative captures.
+
+`dependency-compare --before <id> --after <id>` requires identical issuer/facility/borrower/consolidation/origin and testing date/cutoff/mode. It emits `amendment-impact.v1`: changed nodes/causes, transitive affected roots, minimal dependency/evidence paths, exact before/after draft values, claim/review invalidation and retained unrelated data hashes. `dependency-impact --id` retrieves a recorded report, whose authority fields are historical, not a new approval. Actual sources are checked on reads.
+
+Causes distinguish definition, input, source revision, applicability and review changes. Same numeric result can still have invalidated evidence/authority. A source-inapplicable or unrelated result states its reason. Independent agreement meaning is not inferred from exact spans. Existing S2 whole-review invalidation remains mandatory even when draft data hashes survive. A graph projection is draft arithmetic, never a contractual or legal compliance determination; no unrelated threshold/headroom is exported.
+
+The [synthetic catalogue](../../evals/fixtures/synthetic-impact/mutation-catalogue.json) and checks were authored before behavior. All twelve scenarios are developer-authored hypothetical transformations. Linked synthetic amendment/late-fact source spans are kept separate from real GEO/TELUS evidence. Source-available replay is retrospective, actual system-known requires capture/proposal/decision knowledge. Source unavailability takes precedence over system-known absence.
+
+Observed: 16 focused dependency tests, 22 S2 regressions, an 18-command S2 CLI regression and GEO graph abstention. Final linked-source CLI proof passed 18 commands after user-directed repair of a July cutoff expectation to August 3. The two earlier verification failures and consumed corrective pass are retained; no history/counter reset. User explicitly directed continuation after the block. See `artifacts/loop/S4-DEPS/user-resume-1/`.
+
+Run `python3 scripts/verify_dependencies.py --out artifacts/fresh-impact-proof` from the project root. Uses only synthetic approvals; real same-borrower amendment-to-ratio interpretation, practitioner labels and utility remain pending.

@@ -1,0 +1,15 @@
+{
+  "case_id": "C05",
+  "origin": "developer-authored synthetic fixture; unrelated to GEO",
+  "fixture": "evals/fixtures/synthetic-c05/manifest.json",
+  "proposal": "evals/fixtures/synthetic-c05/proposal.json",
+  "expected": {
+    "before_approval": "uncomputed",
+    "ratio_exact": "3/1",
+    "display": "3.00",
+    "arithmetic_headroom": "0.50",
+    "scope": "synthetic_test",
+    "human_validation": "pending"
+  },
+  "not_evidence_of": "real covenant coverage, credit/legal validity, independent labels or analyst improvement"
+}

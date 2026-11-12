@@ -1,0 +1,18 @@
+{
+  "schema_version": "published-source.v1",
+  "issuer_id": "0001825155",
+  "accession": "0001628280-24-021939",
+  "source_url": "https://www.sec.gov/Archives/edgar/data/1825155/000162828024021939/q12024exhibit992.htm",
+  "index_url": "https://www.sec.gov/Archives/edgar/data/1825155/0001628280-24-021939-index.html",
+  "filed_date": "2024-05-09",
+  "captured_at": "2026-11-09T17:31:47.162421+00:00",
+  "representation": "developer_web_transcription",
+  "coverage": "selected_reconciliation_and_context_not_full_document",
+  "availability_basis": "filing_date_conservative",
+  "files": {
+    "source-transcription.txt": "56cd3c66ceeec3bdf015018bf67d7a78f44f6b54061970405979dbfc0dcb12b1",
+    "index-transcription.txt": "cedd8c77fb5e0bec554d29df7562940bfa4fc7a7956ddd3194020ebf387fc202",
+    "ratio-oracle.json": "81100b8b885b2ba2a573e2cff2e5b3a4732183a497a727e4caca5b7c54ca5ff4"
+  },
+  "source_review": "Web tool opened exhibit and filing-detail page; developer transcription. Original HTTP bytes and independent semantic review unavailable."
+}

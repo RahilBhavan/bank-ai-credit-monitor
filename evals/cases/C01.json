@@ -1,0 +1,13 @@
+{
+  "case_id": "C01",
+  "kind": "source-backed_development_oracle",
+  "source_manifest": "corpora/local/geo-web-excerpts/manifest.json",
+  "expected": {
+    "delta_usd": "140000000",
+    "percent_change": "45.16",
+    "covenant_status": "uncomputed",
+    "source_coverage": "partial",
+    "human_validation": "pending"
+  },
+  "notice": "Expected values are authored; execution outputs are separate evidence. Not independent benchmark or full original archive."
+}

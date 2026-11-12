@@ -1,0 +1,7 @@
+Developer transcription of official SEC filing detail returned by web tool; not raw HTTP.
+issuer 0001825155
+accession 0001628280-24-021939
+filed_date 2024-05-09
+accepted_display 2024-05-09 07:00:06
+exhibit q12024exhibit992.htm
+report_period 2024-03-31

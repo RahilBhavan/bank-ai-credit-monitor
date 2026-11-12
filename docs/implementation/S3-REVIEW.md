@@ -1,0 +1,23 @@
+# S3 engineering evidence — human validation pending
+
+Observed on November 9, 2026, by the existing gpt-6.1-sol owner with inherited medium/default settings, without delegation. [Run instructions](RUN-S3.md). Current sources implement exact financial facts in a separate accounting lane; the existing S2 contractual interpreter and approval boundary remain separate.
+
+Final checks actually run:
+
+- 19 focused financial tests passed: exact C04 FCF; both recorded sign representations; wrong sign/entity/unit/context/period; conservative filing cutoff; local ingestion cutoff; bounded snapshot coverage; revision history; invalid newer candidate and conflict refusal; mixed filing version refusal; missing values; retry/restart; origin separation; tamper detection; closed import/precision limits; accounting cannot approve a contract.
+- 22 S2 focused regressions and 24 S1 focused regressions passed. S2 includes synthetic C05 computation/invalidation and actual GEO refusal. No full test/build or browser batch was launched in S3; these were lightweight, focused runs of roughly 0.03, 1.7 and 1.0 seconds. Shared workload pressure was inspected and retained; no participating reservation was held for conversation.
+- The final 14-command subprocess proof passed against the actual pinned SEC JSON snapshot. It observed C04 FCF, duplicate import/restart, source-available versus system-known differences, after-snapshot refusal, GEO/wrong-period/origin refusal, immutable calculation lookup, source hash tampering and restored replay. A changed compatibility input was rejected.
+
+The first focused run failed due to passing a string into the existing `availability(document)` interface. Its full traceback was retained before `fail` consumed the single corrective pass. The pass corrected that interface, reviewed snapshot boundaries and retained all initial/intermediate/final evidence. The final source snapshot and report identify exact hashes; prior slice evidence was untouched. This is technical self-review, not an independent review.
+
+## Source inspection and factual limits
+
+Read-only upstream HEAD `8f11ac75e6736c1a8ea8f77425a84674fdf2fe30`. Exact selected source/data/license hashes are in [the pin](metrics-pin.json). MIT code notice retained; this does not resolve every filing redistribution right. No upstream Python was executed, and no sibling files were written. Reuse is narrow: pinned Apple snapshots, standard CFO/cash-PP&E tags and reviewed FY2025 interval, with conservative conflict/refusal design. Other upstream issuers/metrics/quarters are intentionally not exposed by this adapter. This is static compatibility plus actual local replay, not full upstream runtime parity.
+
+Fresh web-tool inspection of the [official Apple FY2025 filing](https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm) found the cash-flow statement's CFO of 111,482 and PP&E payments of (12,715), in millions, for the year ended September 27, 2025. Local snapshot facts use base USD and positive payment magnitude. Their difference is the analytical FCF oracle, not a reported contractual measure. The [SEC API description](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) says its aggregated noncustom taxonomy facts apply to the entire filing entity and warns that frame periods can differ. That supports an explicit consolidated context and exact dates; it does not establish borrower equivalence or complete historical availability. Web inspection was not a raw HTTP archival capture or independent domain label.
+
+Upstream manifest capture: September 21, 2026; this project's actual import: retained in CLI output. Later-revision adversaries are synthetic. No real restatement was asserted or newly observed. Current API snapshots cannot prove that an omitted historical fact never existed. All real coverage remains bounded and any as-of beyond capture is refused. A later snapshot needs compatibility/source review; no silent policy extension.
+
+AC-4: engineering positive/negative accounting coverage observed. AC-5: accounting is isolated from approvals, with existing contractual gates regression-checked; real GEO remains uncomputed. AC-6: local temporal and synthetic revision behavior observed; complete historical source-universe evidence remains unavailable. Later integrated acceptance will assess current sources again.
+
+Practitioner contract/input/semantic review, independent importance labels, analyst study, source rights, provider egress/spend/live testing and actual cross-project runtime proof remain pending. No lending action, legal compliance conclusion, analyst time gain or project validation is claimed.

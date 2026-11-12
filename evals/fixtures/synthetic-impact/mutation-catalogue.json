@@ -1,0 +1,103 @@
+{
+  "schema_version": "synthetic-amendment-catalogue.v1",
+  "source_kind": "synthetic",
+  "expectations_authored_before_execution": true,
+  "builder": "gpt-6.1-sol existing owner",
+  "not_real_agreement_events": true,
+  "cases": [
+    {
+      "id": "M01",
+      "kind": "definition",
+      "change": "leverage formula debt/(EBITDA+USD50000000), fixed financial facts",
+      "expected_affected": [
+        "leverage"
+      ],
+      "expected_before": "3.00",
+      "expected_after": "2.40",
+      "unchanged_root": "secondary"
+    },
+    {
+      "id": "M02",
+      "kind": "input_value",
+      "change": "debt=700000000, fixed definitions",
+      "expected_affected": [
+        "leverage",
+        "secondary"
+      ],
+      "expected_before": "3.00",
+      "expected_after": "3.50",
+      "secondary_numeric_unchanged": true
+    },
+    {
+      "id": "M03",
+      "kind": "source_revision",
+      "change": "same leverage formula/value but source span moves to synthetic amendment",
+      "expected_affected": [
+        "leverage"
+      ],
+      "expected_before": "3.00",
+      "expected_after": "3.00",
+      "old_authority": "invalidated"
+    },
+    {
+      "id": "M04",
+      "kind": "applicability_interval",
+      "change": "effective from October 1 after visible August 1 source",
+      "expected_state": "visible_not_yet_effective",
+      "expected_status": "uncomputed"
+    },
+    {
+      "id": "M05",
+      "kind": "source_revision",
+      "change": "January effective term published August 1, cutoff July31",
+      "expected_state": "source_unavailable",
+      "expected_status": "uncomputed"
+    },
+    {
+      "id": "M06",
+      "kind": "reviewer_approval",
+      "change": "reject previously approved unchanged term version",
+      "expected_affected": [],
+      "old_authority": "invalidated",
+      "expected_status": "uncomputed"
+    },
+    {
+      "id": "M07",
+      "kind": "definition",
+      "change": "cyclic leverage reference",
+      "expected_status": "uncomputed"
+    },
+    {
+      "id": "M08",
+      "kind": "source_revision",
+      "change": "missing predecessor accession",
+      "expected_status": "uncomputed"
+    },
+    {
+      "id": "M09",
+      "kind": "source_revision",
+      "change": "late synthetic restatement of earlier EBITDA period",
+      "expected_before": "3.00",
+      "expected_status_before_publication": "uncomputed",
+      "old_record_preserved": true
+    },
+    {
+      "id": "M10",
+      "kind": "definition",
+      "change": "ambiguous unresolved contractual mapping",
+      "expected_status": "uncomputed"
+    },
+    {
+      "id": "M11",
+      "kind": "definition",
+      "change": "unknown operand",
+      "expected_status": "uncomputed"
+    },
+    {
+      "id": "M12",
+      "kind": "reviewer_approval",
+      "change": "changed proposal not approved",
+      "expected_status": "uncomputed"
+    }
+  ]
+}

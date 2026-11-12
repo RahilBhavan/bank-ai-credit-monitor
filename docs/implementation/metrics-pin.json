@@ -1,0 +1,14 @@
+{
+  "repository": "financial-metrics-analyst",
+  "commit": "8f11ac75e6736c1a8ea8f77425a84674fdf2fe30",
+  "files": {
+    "LICENSE": "2ced13cdfe7ffbb27e53a2abe7b4c011ecb751dd6be993d68c40d57509abd957",
+    "financial_metrics/domain.py": "755c3c4aa01bed821c4638daf416d2a16e11c4ab6da79d0ec3c1aec9ccef8475",
+    "financial_metrics/policy.py": "289d904f2a351084736d48a053cadfc494890c5be9a9a0b1d16d2ce220ee669b",
+    "data/manifest.json": "6f479bcd1200ded78f9abc84fdac1af7f0662bb4c7124647b991eaf9c5ab85b0",
+    "data/companyfacts.json": "73a86c6aedc31f77cac2ea4df5f80f0b3bd7e6eb58bb4e01444fbedf3afb9c43",
+    "data/submissions.json": "21995788784b0bc55218499c45c6fc1878378176024c615170f97e1b65044fd4",
+    "data/cash-expansion-ground-truth.json": "3ea6cf990c9e1079c9f7428fe894edac31a6ef59225c44332525d55a68e4ffa3"
+  },
+  "scope": "AAPL FY2025 consolidated USD CFO and cash PP&E capex only; static snapshot compatibility, no upstream execution"
+}

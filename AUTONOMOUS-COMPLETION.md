@@ -1,0 +1,39 @@
+# Autonomous completion decisions
+
+Date: 2026-11-10. Authority: Rahil asked, “Go through all my Bank ai projects and make it so they do not need any humand intereaction all the asumptions are done and written done such that the AI can complete it”.
+
+This is the current decision layer for completing the local portfolio project. It resolves routine owner choices without another interview. It supplements the existing product, acceptance criteria and build loop; it does not assert any new test result. Original planning questions below remain historical provenance. Any explicitly accepted newer project decision wins over a default here.
+
+## Execution policy
+
+- Finish the existing bounded local application and reproducible evidence package. Use the existing stack, schemas, design owner, execution owner, model/settings, queue, tests and resource gate. Do not rebuild the stack or add a generic platform. No deadline is assumed.
+- Make reversible implementation decisions autonomously, choosing the smallest option consistent with the acceptance criteria. Record consequential new choices, reason and affected checks here before implementation. Do not ask Rahil to select libraries, fixture sizes, ports or internal field names.
+- Distinguish engineering completion, research outcomes and external validation. A negative or inconclusive experiment is a valid reported outcome; it is not a passing result for a failed acceptance criterion. Preserve mandatory thresholds, frozen splits, exposure history, repair allowances and rejected findings.
+- No new spending is required or authorized by this document. Default to existing deterministic/replay paths; preserve any previously authorized provider/model/data/budget conditions exactly. If those conditions are absent or exhausted, finish the offline path and mark live-model evidence unavailable. Do not choose a replacement provider/model or invent an API key or budget. Subscription access does not grant unattended application API access.
+- Keep inputs local and synthetic or already permitted public evidence. Preserve existing asset-level rights checks. If additional data has uncertain access/rights, omit that acquisition, use authored fixtures for development and label the resulting coverage gap. Do not call such fixtures an independent benchmark.
+- Run user-role journeys using explicitly fictional, separated test actors. The AI may exercise approval/denial/revocation in the sandbox test harness; it must not remove exact-payload approvals, merge actor roles, or label its own approval as an actual analyst's decision. Unattended engineering is separate from the product's deliberate review controls.
+- Continue other eligible work when labels, people, live providers, platform access or optional extensions are unavailable. Write a precise validation-pending record rather than repeatedly requesting reviewer names or consent. Never fabricate practitioner approval, independent labels, study timings, manual accessibility observations or candidate mastery.
+- Resume through the existing owner and state file. Inspect active jobs and their original frozen inputs before starting work; reconcile existing jobs instead of launching duplicates. Do not edit frozen runtime/state manifests or hashes merely to accommodate this documentation. If the controller hashes a changed instruction file, use its documented input-migration path before resuming.
+- Keep existing schedules and stop conditions. This request does not create a new recurring task or start a second builder. Do not reopen a completed loop merely because human validation remains pending. On exhausted repair allowance or a genuine execution failure, retain a failing/pending result and exact recovery prerequisite; never report completion by skipping the failing check.
+- External deployments, publication, messages, applications, bank connections, real financial actions, private-data intake and production identity remain outside this local completion contract. Do not create accounts, buy access or change shared services to unblock it.
+
+## Completion and evidence
+
+Reconcile every required criterion against exact source revision/hash, command, observed result and receipt. Required machine checks include existing integration/security/browser checks and persistence, retry, duplicate and restart checks wherever the project specifies them. Run heavy checks through the shared workload gate. Preserve failed runs and prove repairs against affected behavior. Documentation-only changes require reference and consistency checks, not a claimed application regression.
+
+The final package must contain run/setup instructions, reproducible fixtures, architecture/data contracts, criterion ledger, truthful demo/claims, remaining validation register and next machine action (or none). Report separately: (1) required machine checks passed/failed/pending, (2) deferred optional extensions with their unmet entry gates, (3) human/external evidence unavailable. “Local engineering complete; external validation pending” is permitted only when the existing required machine gates actually pass. This file itself is not completion evidence and does not reset the controller.
+
+## Credit decisions — Q1–Q10
+
+- Q1: Corporate-credit analyst revisiting a public borrower after an amendment is the fixed portfolio persona/trigger. No customer or demand claim; no recruiting role census needed to build.
+- Q2: Qualified contract review and independent labels remain unavailable. Finish review/import/report tooling and authored examples; developer labels are exposed development evidence. No reviewer recruitment dependency for local engineering.
+- Q3: Retain existing source snapshots privately; no corpus redistribution or public export. Export local evidence with its provenance/coverage limitations; uncertain rights exclude new material.
+- Q4: Existing no-additional-spend replay and subscription exchange are the local model paths. Follow docs/implementation/SUBSCRIPTION.md; the current AI owner may prepare/import a response through that existing contract without a Rahil copy/paste step, provided inputs are already permitted and actual model/session provenance is recorded. This does not enable an unattended provider or claim independent performance.
+- Q5: Keep current public-company/USD scope and separate GEO contractual and Apple accounting examples. Partial GEO inputs require abstention; do not invent private certificates, contractual EBITDA or compliance conclusions. TELUS reconstruction is disclosure consistency, not operative legal interpretation.
+- Q6: Existing local OS/workbench boundary is sufficient. No hosted identity or real retention policy is needed; use isolated test stores and owned cleanup only.
+- Q7: Keep existing cohort protocol and proposed numeric targets as engineering specifications; absent independent custodian/labels means sealed-cohort and generalization claims remain pending. Do not acquire a contaminated replacement holdout to close the gate.
+- Q8: Unknown operative terms/components remain unknown. Demonstrate missing-input refusal and synthetic arithmetic; do not let the AI stand in for a qualified contractual reviewer.
+- Q9: Reuse existing selected dependencies only under recorded licenses. Prefer the current local adapter to new upstream code copying; uncertain private reuse is excluded.
+- Q10: Standalone passive import/export contract and credit-owned fixture verification are the delivery default. Real Runtime adoption is optional and separately unobserved; no sibling integration is needed for credit's local completion.
+
+Read .build-loop/state.json, docs/implementation/CURRENT.md, ACCEPTANCE.md, VALIDATION-NEXT.md and SUBSCRIPTION.md for current evidence. Existing accepted delivery remains intact; no rerun or new schedule solely for unavailable human validation.
