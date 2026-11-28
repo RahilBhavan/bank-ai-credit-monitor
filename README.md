@@ -73,3 +73,7 @@ Source corpora and delivery archives stay local pending a rights review and are 
 Code is released under the [MIT License](LICENSE). The licence covers this project's code and authored fixtures, not third-party filings or data. `docs/implementation/METRICS-LICENSE.txt` and the files in `docs/implementation/benchmark-sources/` retain the notices of reused components.
 
 Part of [Rahil Bhavan's projects](https://github.com/RahilBhavan).
+
+## Roadmap
+
+Planned features and how each will be proven: [ROADMAP.md](ROADMAP.md).
