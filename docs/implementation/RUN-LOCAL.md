@@ -1,6 +1,6 @@
 # Run the local workbench
 
-Python 3.14 and SQLite on the current Linux host are the exercised environment; the core uses the standard library. No install, account or API key is needed. Run from this project root. Keep source corpora/artifacts local pending rights review. No Git repository/commit exists; use immutable source snapshots and SHA256SUMS for this checkout.
+Python 3.14 and SQLite on the current Linux host are the exercised environment; the core uses the standard library. No install, account or API key is needed. Run from this project root. Keep source corpora/artifacts local pending rights review. Use SHA256SUMS to check this checkout's integrity.
 
 1. `python3 -m credit_monitor --store artifacts/my-session import --manifest corpora/local/geo-web-excerpts/manifest.json`
 2. `python3 -m credit_monitor.web_server --store artifacts/my-session --port 8765`

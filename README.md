@@ -1,38 +1,75 @@
-# Corporate credit monitoring workbench
+# Corporate credit monitoring workbench: a local, evidence-backed research prototype
 
-Local engineering is complete with **human validation pending**. The workbench imports source evidence, reviews versioned terms, calculates defined financial indicators, tracks amendment dependencies, retains the complete change queue and exports replayable claim memos. It is a local research application, not validated banking software.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-The current integrated run passed 138 acceptance tests, 11 controller tests, four migration tests, actual-source CLI workflows and Chromium form workflows at 1440px and 390px. [Handoff and restore](docs/implementation/HANDOFF.md), [criterion-by-criterion evidence](docs/implementation/ACCEPTANCE.md), [current checkpoint](docs/implementation/CURRENT.md) and [remaining review packet](docs/implementation/VALIDATION.md) distinguish engineering results from unobserved outcomes. The controller's accepted reports and final delivery receipt are authoritative for completion.
+A local workbench that imports public-company credit documents, tracks versioned contract terms, calculates defined financial indicators, traces amendment impact and exports replayable claim memos. It is a research prototype, not validated banking software.
 
-November 10: [iPhone-web UI refinement](docs/implementation/UI-REFINEMENT.md) adds draft retention, deliberate review choices, coherent source selection and per-form outcomes. Targeted browser checks, the test suites, CLI reproduction and corrected full browser workflow passed. Safari, physical iPhone behavior, VoiceOver and final design approval remain pending. The earlier delivery archive retains its original bytes; supplemental UI evidence is separate.
+## Who it is for and the problem
 
-Run from this directory:
+Credit analysts monitoring a borrower must find which source change matters, tell a published ratio from a contractual covenant, and show a reviewer exactly where each number came from. This project explores that workflow with strict provenance: every figure traces to a source span and a formula, calculations stay "uncomputed" when inputs are missing, and nothing a model proposes counts as approved until a person reviews it.
 
+## Try it in 2 minutes
+
+Needs Python 3.14 (the version exercised; `pyproject.toml` allows 3.11 or later, untested). The core uses only the standard library, so there is nothing to install and no account or key.
+
+```bash
+# Reproduce a published leverage ratio from a tracked source transcription (90/31 -> 2.9, 17/6 -> 2.8)
+python3 -m credit_monitor --store artifacts/demo published-reconstruct \
+  --fixture fixtures/source-backed/telus-2024q1/manifest.json \
+  --as-of 2024-06-01T00:00:00Z --mode source_available
+
+# Import a clearly synthetic amendment and open the local review UI (loopback only)
+python3 -m credit_monitor --store artifacts/syn import --manifest evals/fixtures/synthetic-impact/manifest.json
+python3 -m credit_monitor.web_server --store artifacts/syn --port 8765
 ```
-python3 -m credit_monitor --store artifacts/my-session import --manifest corpora/local/geo-web-excerpts/manifest.json
-python3 -m credit_monitor.web_server --store artifacts/my-session --port 8765
+
+## What is proven and what is not
+
+Observed on 2026-11-28 with Python 3.14.8 on Linux, from a clean clone:
+
+```bash
+python3 -m unittest discover -s tests/acceptance   # 142 tests, 0 skipped, OK
+python3 -m unittest discover -s tests/loop         # 11 tests, OK
+python3 -m unittest tests.test_council_migration   # 4 tests, OK
 ```
 
-Open the printed loopback URL. [Run guide](docs/implementation/RUN-LOCAL.md) explains source/term/financial/change/memo/replay forms. The core requires Python 3.14 and SQLite on the exercised Linux host; no provider account is needed. Source corpora and delivery archives stay local pending rights review. No live-model provider, bank action, deployment or sibling service write is enabled.
+- The browser workflow script `scripts/verify_ui.cjs` passed in Chromium at 1440 px and 390 px. It needs Node and Playwright (set `CREDIT_PLAYWRIGHT` to the module path) and local source excerpts that are not in this repository.
+- 23 published FinQA/ConvFinQA reference programs execute correctly in the bounded interpreter. This tests the arithmetic adapter, not model reasoning.
 
-Implemented interfaces:
+Not proven:
 
-- [Source import/replay](docs/implementation/RUN-S1.md) and [versioned contract terms](docs/implementation/RUN-S2.md). Actual GEO excerpts remain partial and the covenant remains uncomputed.
-- [Accounting](docs/implementation/RUN-S3.md): pinned Apple FY2025 FCF `98767000000` USD, kept separate from contractual EBITDA.
-- [Published reconstruction](docs/implementation/RUN-PUBLISHED.md): exposed developer-transcribed TELUS inputs reproduce `90/31 → 2.9` and `17/6 → 2.8`. Independent transcription and operative review remain pending.
-- [Amendment impact](docs/implementation/RUN-DEPENDENCIES.md): clearly synthetic definition/source mutations, minimal dependency traces and stale approval invalidation.
-- [Complete change queue](docs/implementation/RUN-INVENTORY.md), [restricted proposal replay](docs/implementation/RUN-MODEL.md) and [atomic memo review/export](docs/implementation/RUN-MEMO.md).
-- [Evaluation/study tooling](docs/implementation/RUN-EVALUATION.md), [sealed-cohort protocol](docs/implementation/RUN-COHORT.md) and [passive runtime boundary](docs/implementation/RUN-RUNTIME.md).
-- [FinQA/ConvFinQA development component](docs/implementation/RUN-BENCHMARK.md): 23 published reference programs execute correctly. This is not application-model reasoning accuracy or a sealed holdout.
+- No qualified contract review, analyst study, independent labels, bank integration, Safari or physical-phone check has happened. No analyst time saved, ranking quality, covenant compliance or bank readiness is claimed.
+- The TELUS inputs are a developer transcription of a public exhibit, not independently checked.
+- No live language model is called; replay uses builder-authored events.
 
-Qualified contract/semantic/importance review, a consented analyst study, an independent cohort custodian, provider/egress/spend policy, source rights, actual Runtime adoption and independent design/usability review remain pending. No analyst savings, ranking superiority, real covenant compliance, bank readiness or candidate mastery is claimed.
+See [remaining validation](docs/implementation/VALIDATION.md) and [acceptance evidence](docs/implementation/ACCEPTANCE.md).
 
-## Contract and history
+## How it works
 
-[Product](docs/specs/product.md) preserves AC-1–12 plus additive AC-13–17. [Architecture](ARCHITECTURE.md), [evaluation](DATA-AND-EVALUATION.md), [glossary](GLOSSARY.md), [threat model](RISK-AND-THREAT-MODEL.md), [portfolio claims](PORTFOLIO-PROOF.md) and [open decisions](OPEN-QUESTIONS.md) remain linked. [Council dispositions](docs/implementation/COUNCIL-INTEGRATION.md) and [evidence-first reconciliation](docs/implementation/EVIDENCE-FIRST.md) preserve provenance and migration receipts; no new council score is implied.
+- `credit_monitor/`: Python package with a SQLite ledger, source import and replay, term extraction and review, exact-fraction accounting, dependency and amendment-impact tracing, change inventory and memo export.
+- Arithmetic uses integers and exact rationals, never binary floats, and records the source span for each input.
+- `credit_monitor/web_server.py` and `credit_monitor/web/`: a loopback-only, token-protected review UI with a closed command allowlist.
+- `evals/` and `fixtures/`: synthetic cases and one source-backed fixture. `contracts/`: schemas.
 
-The original planning packet and checksums are frozen in [planning-baseline](docs/planning-baseline/README.md). Historical planning-only statements describe that earlier phase; November 9 local implementation authority superseded them. Public release, deployment, provider spending and real external actions retain separate authority.
+## Documentation
 
-November 10 subscription follow-up: [bounded subscription-assisted proposals](docs/implementation/SUBSCRIPTION.md) and [assumptions/review agenda](docs/implementation/VALIDATION-NEXT.md). The original accepted queue is preserved; all independent human gates remain pending.
+- [Run guide](docs/implementation/RUN-LOCAL.md) and [handoff and restore](docs/implementation/HANDOFF.md).
+- Per-feature guides: [source import](docs/implementation/RUN-S1.md), [terms](docs/implementation/RUN-S2.md), [accounting](docs/implementation/RUN-S3.md), [published ratios](docs/implementation/RUN-PUBLISHED.md), [amendment impact](docs/implementation/RUN-DEPENDENCIES.md), [memos](docs/implementation/RUN-MEMO.md), [benchmark adapter](docs/implementation/RUN-BENCHMARK.md).
+- [Architecture](ARCHITECTURE.md), [evaluation design](DATA-AND-EVALUATION.md), [threat model](RISK-AND-THREAT-MODEL.md) and [product specification](docs/specs/product.md).
+- [Status history](docs/STATUS-HISTORY.md): the earlier README prose, kept unchanged.
 
-Current AI execution decisions: [autonomous completion contract](AUTONOMOUS-COMPLETION.md) (2026-11-10), including question dispositions, no-spend fallbacks and evidence-based stopping rules.
+## Sources
+
+Source corpora and delivery archives stay local pending a rights review and are not in this repository. Tracked data is limited to synthetic fixtures, one short developer transcription of a public SEC exhibit (TELUS, accession 0001628280-24-021939, filed 2024-05-09), and FinQA/ConvFinQA licence and README files. Filing text is not licensed by this project's licence.
+
+## Scope and limits
+
+- Independent personal project, not affiliated with or endorsed by any bank, issuer or data provider.
+- Some docs and scripts record the author's machine paths; commands above use repository-relative paths.
+- Third-party data and sources keep their own licences and terms.
+
+## License
+
+Code is released under the [MIT License](LICENSE). The licence covers this project's code and authored fixtures, not third-party filings or data. `docs/implementation/METRICS-LICENSE.txt` and the files in `docs/implementation/benchmark-sources/` retain the notices of reused components.
+
+Part of [Rahil Bhavan's projects](https://github.com/RahilBhavan).
