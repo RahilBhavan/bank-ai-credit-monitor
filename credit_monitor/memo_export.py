@@ -82,7 +82,14 @@ def verify_memo(out):
     by_revision={v['revision']:v['body_hash'] for v in packet['versions']}
     if by_revision.get(0) != view['memo_id'] or set(by_revision) != set(range(len(packet['versions']))) or view['revision'] != len(by_revision)-1:
         raise CreditError('memo_export_history_mismatch','Memo identity or revision chain differs')
-    if by_revision.get(view['revision'])!=view['body_hash'] or any(e['body_hash']!=by_revision.get(e['revision']) for e in packet['review_history']):raise CreditError('memo_export_history_mismatch','Review events differ from revisions')
+    events = packet.get('review_history')
+    if (by_revision[view['revision']] != view['body_hash']
+            or not isinstance(events, list) or len(events) != len(by_revision)):
+        raise CreditError('memo_export_history_mismatch','Expected one review event per revision')
+    for revision, event in enumerate(events):
+        if (not isinstance(event, dict) or type(event.get('revision')) is not int
+                or event['revision'] != revision or event.get('body_hash') != by_revision[revision]):
+            raise CreditError('memo_export_history_mismatch','Review events differ from revisions')
     references={fingerprint(r) for c in body['claims'] for r in c['calculation_refs']}
     if set(view['calculations'])!=references:raise CreditError('memo_export_math_mismatch','Rendered calculation references differ')
     receipts={fingerprint(r['reference']):r for r in packet['calculation_receipts']}

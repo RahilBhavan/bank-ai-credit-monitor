@@ -53,6 +53,25 @@ class MemoCutoff(unittest.TestCase):
                     call()
         self.assertEqual(len(self.service.history(key)),1)
 
+    def test_review_event_per_revision(self):
+        draft = self.service.from_published(self.calc['calculation_id'], JUNE, 'source_available')
+        key = draft['memo_id']
+        self.service.change(key, 0, 'review_claim', dict(
+            claim_id=draft['body']['claims'][0]['claim_id'], decision='approved', reason='test'))
+        out = self.root / 'bundle'
+        export_memo(self.store, key, out)
+        self.assertEqual(verify_memo(out)['revision'], 1)
+        packet = json.loads((out/'memo.json').read_text())
+        manifest = json.loads((out/'manifest.json').read_text())
+        first, last = packet['review_history']
+        for events in ([], [first], [last], [first, first], [last, first], [first, last, last]):
+            packet['review_history'] = events
+            (out/'memo.json').write_text(json.dumps(packet))
+            manifest['files']['memo.json'] = sha256((out/'memo.json').read_bytes()).hexdigest()
+            (out/'manifest.json').write_text(json.dumps(manifest))
+            with self.subTest(revisions=[e['revision'] for e in events]), self.assertRaises(CreditError):
+                verify_memo(out)
+
     def test_offline_rebound(self):
         v = self.service.create(self.ctx,self.proposal,JUNE,'source_available')
         for field, value in [('as_of',MAY),('mode','system_known')]:
