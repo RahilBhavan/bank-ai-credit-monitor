@@ -7,6 +7,38 @@ from .model_boundary import ProposalService
 from .term_store import local_subject
 
 
+PUBLISHED_OBSERVATION = 'The displayed leverage matches the issuer reconciliation.'
+
+
+def check_approval_scope(claim):
+    # A reported reconciliation can substantiate only its own arithmetic.
+    if any(r['kind']=='published' for r in claim['calculation_refs']):
+        if claim['kind'] != 'observation' or claim['text'] != PUBLISHED_OBSERVATION:
+            raise CreditError('published_claim_scope','Only the reconciled disclosure can be approved here')
+
+
+def check_calculation_time(record, as_of, mode):
+    # A receipt can support a later review under the same knowledge policy.
+    # Switching policies requires a new calculation, even for the same date.
+    recorded = record.get('as_of') or record.get('cutoff')
+    if record.get('mode') != mode or not recorded or timestamp(recorded) > timestamp(as_of):
+        raise CreditError('memo_cutoff', 'Recalculate using the memo evidence mode and cutoff')
+    if record.get('evidence_tier') == 'published_reconstruction' and record['status'] != 'reproduced':
+        raise CreditError('memo_cutoff', 'Published inputs unavailable or unresolved')
+
+
+def check_documents(docs, ingested, as_of, mode):
+    cutoff = timestamp(as_of)
+    if mode not in {'source_available', 'system_known'}:
+        raise CreditError('invalid_mode', 'Explicit cutoff mode required')
+    for key, doc in docs.items():
+        ok, reason = eligible(doc, cutoff, mode)
+        if not ok:
+            raise CreditError('memo_cutoff', reason)
+        if mode == 'system_known' and (key not in ingested or timestamp(ingested[key]) > cutoff):
+            raise CreditError('memo_cutoff', 'Document not ingested by the review cutoff')
+
+
 class MemoService:
     def __init__(self,store):
         self.store=store;self.proposals=ProposalService(store)
@@ -24,10 +56,7 @@ class MemoService:
     def create(self,context,proposal,as_of,mode,title='Credit investigation memo',run_id=None):
         if not isinstance(title,str) or not 1<=len(title)<=200:raise CreditError('invalid_memo_title','Bounded title required')
         docs=self.proposals.context(context);validated=self.proposals.validate_proposal(proposal,context,docs);cut=timestamp(as_of)
-        if mode not in {'source_available','system_known'}:raise CreditError('invalid_mode','Explicit cutoff mode required')
-        for d in docs.values():
-            ok,reason=eligible(d,cut,mode)
-            if not ok:raise CreditError('memo_cutoff',reason)
+        self.check_references(context, docs, as_of, mode)
         claims=[]
         for c in validated['claims']:claims.append({'claim_id':fingerprint(c),**c,'review_state':'proposed','review_reason':None,'review_subject':None})
         if len({c['claim_id'] for c in claims})!=len(claims):raise CreditError('duplicate_claims','Atomic claims must be unique')
@@ -41,6 +70,22 @@ class MemoService:
             if not old:
                 db.execute('INSERT INTO memos VALUES(?,0)',(key,));self.write_version(db,key,0,body,'created')
         return self.get(key)
+
+    def from_published(self, key, as_of, mode):
+        from .published import PublishedService
+        result = PublishedService(self.store).get(key)
+        check_calculation_time(result, as_of, mode)
+        ref = {'kind':'published', 'id':key}
+        context = dict(schema_version='model-context.v1', issuer_id='0001825155',
+                       document_ids=[], calculation_refs=[ref], family_id='published-leverage',
+                       facility_id='not-operative', request='Review reported leverage', max_steps=1)
+        claim = dict(kind='observation', text=PUBLISHED_OBSERVATION,
+                     evidence=[], contrary_evidence=[], calculation_refs=[ref])
+        questions = ['What explains the change in agreement adjustments?',
+                     'Check the transcription against the original exhibit.',
+                     'Obtain the operative terms and approved inputs before assessing compliance.']
+        return self.create(context, dict(claims=[claim], unresolved=questions), as_of, mode,
+                           'TELUS International (Cda) Inc. — reported leverage')
 
     def from_run(self,run_id,as_of,mode,title='Credit investigation memo'):
         run=self.proposals.get(run_id)
@@ -63,8 +108,21 @@ class MemoService:
         if fingerprint(body)!=row[1]:raise CreditError('corrupt_memo','Memo content hash mismatch')
         return revision,body
 
-    def calculation(self,ref,context,docs):
+    def ingestion_times(self, docs):
+        with closing(self.store.connect()) as db:
+            return {key: stamp for key, stamp in db.execute(
+                "SELECT resource_id, recorded_at FROM events WHERE kind='document_imported'")
+                if key in docs}
+
+    def check_references(self, context, docs, as_of, mode):
+        check_documents(docs, self.ingestion_times(docs), as_of, mode)
+        for ref in context['calculation_refs']:
+            result = self.proposals.tool('read_calculation',ref,context,docs,'memo-check',0)['result']
+            check_calculation_time(result, as_of, mode)
+
+    def calculation(self,ref,context,docs,body):
         response=self.proposals.tool('read_calculation',ref,context,docs,'memo-render',0);result=response['result']
+        check_calculation_time(result, body['as_of'], body['mode'])
         stale=response.get('current_validity')=='stale_or_unapproved'
         if ref['kind']=='accounting':
             from .financial import calculate
@@ -75,9 +133,12 @@ class MemoService:
 
     def view(self,key,revision,body):
         docs=self.proposals.context(body['context']);stale=self.source_binding(body['context'])!=body['source_binding'];calculations={}
+        check_documents(docs, self.ingestion_times(docs), body['as_of'], body['mode'])
         for claim in body['claims']:
+            if claim['review_state']=='approved':
+                check_approval_scope(claim)
             for ref in claim['calculation_refs']:
-                r=self.calculation(ref,body['context'],docs);calculations[fingerprint(ref)]=r;stale|=r['status']=='stale'
+                r=self.calculation(ref,body['context'],docs,body);calculations[fingerprint(ref)]=r;stale|=r['status']=='stale'
         reviewed=bool(body['claims']) and all(c['review_state']=='approved' for c in body['claims']) and all(q['disposition'] for q in body['open_items'])
         return {'memo_id':key,'revision':revision,'body_hash':fingerprint(body),'status':'stale' if stale else ('reviewed' if reviewed else 'draft'),
                 'body':body,'calculations':calculations,'human_validation':'pending'}
@@ -91,6 +152,8 @@ class MemoService:
             db.execute('BEGIN IMMEDIATE');revision,body=self.load(db,key)
             if type(expected) is not int or revision!=expected:raise CreditError('revision_conflict','Reload memo before editing')
             body=deepcopy(body)
+            self.check_references(body['context'], self.proposals.context(body['context']),
+                                  body['as_of'], body['mode'])
             stale=self.source_binding(body['context'])!=body['source_binding']
             if action!='refresh_sources' and stale:raise CreditError('stale_memo_sources','Refresh source binding and re-review')
             if action=='review_claim':
@@ -99,7 +162,9 @@ class MemoService:
                 if not claim:raise CreditError('unknown_memo_claim','Claim absent')
                 docs=self.proposals.context(body['context'])
                 for ref in claim['calculation_refs']:
-                    if self.calculation(ref,body['context'],docs)['status']=='stale':raise CreditError('stale_memo_calculation','Refresh calculation reference')
+                    if self.calculation(ref,body['context'],docs,body)['status']=='stale':raise CreditError('stale_memo_calculation','Refresh calculation reference')
+                if payload['decision']=='approved':
+                    check_approval_scope(claim)
                 claim.update(review_state=payload['decision'],review_reason=payload['reason'],review_subject=local_subject())
             elif action=='dispose_unknown':
                 if set(payload)!={'item_id','disposition','reason'} or payload['disposition'] not in {'investigate','acknowledge_unknown','resolved_with_evidence'} or not isinstance(payload['reason'],str) or not 1<=len(payload['reason'].strip())<=1000:raise CreditError('invalid_disposition','Disposition and reason required')
@@ -138,7 +203,16 @@ def render_memo(view):
         for label in ['evidence','contrary_evidence']:
             for e in c[label]:lines += [label+': '+e['document_id'],html.escape(e['quote']),'']
         for ref in c['calculation_refs']:
-            result=view['calculations'][fingerprint(ref)];lines += ['Server calculation '+ref['id']+': '+result['status'],canonical({'value':result['value'],'published_periods':result['published_periods']}),'']
+            result=view['calculations'][fingerprint(ref)]
+            if ref['kind']=='published' and result['published_periods']:
+                lines += ['Developer transcription of Exhibit 99.2, page 18. USD millions.',
+                          'Covenant compliance and headroom remain uncomputed.', '']
+                for period in result['published_periods']:
+                    lines += [f"**{period['period']} · {period['display']}×**",
+                              f"Net debt {period['net_debt_millions']} · Adjusted denominator {period['adjusted_denominator_millions']}", '']
+                lines += ['Source '+period['source_url'], 'Calculation '+ref['id'], '']
+                continue
+            lines += ['Server calculation '+ref['id']+': '+result['status'],canonical({'value':result['value'],'published_periods':result['published_periods']}),'']
     lines+=['## Open investigations','']
     for q in body['open_items']:lines += ['- '+html.escape(q['question'])+' — '+str(q['disposition'] or 'unresolved')+': '+html.escape(q['reason'] or '')]
     return '\n'.join(lines)+'\n'

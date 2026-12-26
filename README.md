@@ -8,7 +8,18 @@ A local workbench that imports public-company credit documents, tracks versioned
 
 Credit analysts monitoring a borrower must find which source change matters, tell a published ratio from a contractual covenant, and show a reviewer exactly where each number came from. This project explores that workflow with strict provenance: every figure traces to a source span and a formula, calculations stay "uncomputed" when inputs are missing, and nothing a model proposes counts as approved until a person reviews it.
 
-## Try it in 2 minutes
+## Review the TELUS filing
+
+Why did leverage rise while net debt fell? Run the [filing-to-memo demo](docs/implementation/ASTRA-REVIEW.md) in a fresh directory.
+
+```bash
+python3 -m scripts.demo_telus artifacts/telus-review
+python3 -m credit_monitor.web_server --store artifacts/telus-review/store --port 8765
+```
+
+Open **Financials → Reconstruct published ratio → Open review memo**. The demo verifies the June retrospective draft and refuses both a pre-filing review and a replay before local ingestion. The disclosure alone leaves compliance uncomputed.
+
+## Individual commands
 
 Needs Python 3.14 (the version exercised; `pyproject.toml` allows 3.11 or later, untested). The core uses only the standard library, so there is nothing to install and no account or key.
 
@@ -28,7 +39,7 @@ python3 -m credit_monitor.web_server --store artifacts/syn --port 8765
 Observed on 2026-11-28 with Python 3.14.8 on Linux, from a clean clone:
 
 ```bash
-python3 -m unittest discover -s tests/acceptance   # 142 tests, 0 skipped, OK
+python3 -m unittest discover -s tests/acceptance   # 149 tests, 0 skipped, OK
 python3 -m unittest discover -s tests/loop         # 11 tests, OK
 python3 -m unittest tests.test_council_migration   # 4 tests, OK
 ```

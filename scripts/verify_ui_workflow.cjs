@@ -94,6 +94,24 @@ async function workflow(browser, width) {
     // Exercise the shipped fixture default, rather than hiding a bad default.
     const published = await command('Financials','published-reconstruct',{'as-of':'2024-06-01T00:00:00Z',mode:'source_available'});
     assert.equal(published.evidence_tier,'published_reconstruction'); assert.deepEqual(published.periods.map(p=>p.display),['2.9','2.8']);
+    const bridge = page.locator('#ratio-bridge');
+    for(const text of ['2.9×','2.8×','-129','-84','465','498','uncomputed'])
+      assert.ok((await bridge.innerText()).includes(text), text);
+    await bridge.getByRole('button',{name:'Open review memo'}).click();
+    await bridge.getByText('Review questions').waitFor();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    await bridge.screenshot({path:path.join(dir,'bridge.png')});
+    await bridge.getByRole('button',{name:'Inspect memo and review history'}).click();
+    await page.locator('[data-command="memo"] .form-status').filter({hasText:'Operation completed'}).waitFor();
+    const draft = JSON.parse(await page.locator('#result').textContent());
+    assert.equal(draft.status,'draft'); assert.equal(draft.body.claims[0].review_state,'proposed');
+    for (const [cut,mode,reason] of [['2024-05-08','source_available','unavailable'],['2024-06-01','system_known','not yet received']]){
+      const unavailable = await command('Financials','published-reconstruct',{'as-of':cut+'T00:00:00Z',mode});
+      assert.equal(unavailable.status,'unresolved');
+      assert.ok((await bridge.innerText()).includes(reason));
+      assert.equal(await bridge.locator('button').count(),0);
+      assert.ok(!(await bridge.innerText()).includes('2.9'));
+    }
     const inventory = await command('Changes','inventory-create',{before:predecessor,after:amendment,'as-of':'2025-07-18T12:00:00Z',mode:'source_available'});
     const queue = await command('Changes','inventory-rank',{id:inventory.inventory_id,method:'B0',budget:1});
     assert.equal(queue.items.length,inventory.items.length); assert.ok(queue.items.some(i=>i.kind==='coverage_gap'));

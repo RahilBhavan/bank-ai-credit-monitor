@@ -130,6 +130,10 @@ def main():
     cmd.add_argument('--response', type=Path, required=True)
     cmd = sub.add_parser('model-run-record')
     cmd.add_argument('--id', required=True)
+    cmd = sub.add_parser('memo-published')
+    cmd.add_argument('--id', required=True)
+    cmd.add_argument('--as-of', required=True)
+    cmd.add_argument('--mode', choices=['source_available','system_known'], required=True)
     cmd = sub.add_parser('memo-from-run')
     cmd.add_argument('--run', required=True)
     cmd.add_argument('--as-of', required=True)
@@ -173,7 +177,8 @@ def main():
                 from .memo import MemoService
                 from .memo_export import export_memo
                 memos=MemoService(store)
-                if args.command=='memo-from-run':result=memos.from_run(args.run,args.as_of,args.mode,args.title)
+                if args.command=='memo-published':result=memos.from_published(args.id,args.as_of,args.mode)
+                elif args.command=='memo-from-run':result=memos.from_run(args.run,args.as_of,args.mode,args.title)
                 elif args.command=='memo':result=memos.get(args.id)
                 elif args.command=='memo-history':result=memos.history(args.id)
                 elif args.command=='memo-export':result=export_memo(store,args.id,args.out)

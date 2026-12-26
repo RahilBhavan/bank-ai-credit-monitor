@@ -25,6 +25,12 @@ def extract_candidates(store, document_id):
         raise CreditError('document_not_found','No local source document')
     import json
     doc=json.loads(row[0]);text=store.text(doc)
+    return schedule_candidates(doc, text)
+
+
+def schedule_candidates(doc, text):
+    """Run the existing schedule rules on one identified source representation."""
+    document_id = doc['document_id']
     unresolved=['approved_definition_closure','contractual_input_mapping','exceptions_and_applicability_review']
     candidates=[]
     # Scope to the named covenant section; do not mix restricted-payment ratios or first-lien tests.

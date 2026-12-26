@@ -2,16 +2,16 @@
 from contextlib import closing
 from hashlib import sha256
 import json,os,re,shutil,tempfile
-from copy import deepcopy
 from pathlib import Path
 from .evidence import CreditError,canonical,fingerprint,normalize,read_json
-from .memo import MemoService,render_memo
+from .memo import MemoService,render_memo,check_calculation_time,check_documents,check_approval_scope
 
 
 def export_memo(store,key,out):
     out=Path(out).resolve()
     if out.exists():raise CreditError('memo_export_exists','Use fresh export directory')
-    service=MemoService(store);view=service.get(key);body=view['body'];docs=[d for d in store.documents(body['context']['issuer_id']) if d['family_id']==body['context']['family_id']]
+    service=MemoService(store);view=service.get(key);body=view['body'];selected=service.proposals.context(body['context'])
+    docs=list(selected.values())
     with closing(store.connect()) as db:
         versions=[{'revision':r[0],'body':json.loads(r[1]),'body_hash':r[2]} for r in db.execute('SELECT revision,data,data_hash FROM memo_versions WHERE memo_id=? ORDER BY revision',(key,))]
     calculations={}
@@ -29,11 +29,11 @@ def export_memo(store,key,out):
                 ids.update(r['fact_id'] for r in part['history']+part['rejected'])
             receipt['facts']=[r for r in service.financial.records() if r['fact_id'] in ids]
         else:
-            payload=json.loads(store.blob(raw['input_hash']))
-            with closing(store.connect()) as db:stamp=db.execute('SELECT ingested_at FROM published_inputs WHERE id=?',(raw['input_hash'],)).fetchone()[0]
-            receipt['payload']={**payload,'input_hash':raw['input_hash'],'ingested_at':stamp}
+            from .published import PublishedService, replay_published
+            receipt['payload'] = PublishedService(store).payload(raw['input_hash'])
+            replay_published(raw, receipt['payload'])
         records.append(receipt)
-    packet={'schema_version':'memo-replay.v1','view':view,'documents':docs,'calculation_receipts':records,'review_history':service.history(key),'versions':versions,'evidence_meaning':'source integrity and recorded arithmetic; not independent domain/identity validation'}
+    packet={'schema_version':'memo-replay.v1','view':view,'documents':docs,'ingested_at':service.ingestion_times(selected),'calculation_receipts':records,'review_history':service.history(key),'versions':versions,'evidence_meaning':'source integrity and recorded arithmetic; not independent domain/identity validation'}
     out.parent.mkdir(parents=True,exist_ok=True);stage=Path(tempfile.mkdtemp(prefix='.memo-stage-',dir=out.parent))
     try:
         (stage/'blobs').mkdir()
@@ -80,19 +80,40 @@ def verify_memo(out):
     for version in packet['versions']:
         if fingerprint(version['body'])!=version['body_hash']:raise CreditError('memo_export_history_mismatch','Historical body changed')
     by_revision={v['revision']:v['body_hash'] for v in packet['versions']}
+    if by_revision.get(0) != view['memo_id'] or set(by_revision) != set(range(len(packet['versions']))) or view['revision'] != len(by_revision)-1:
+        raise CreditError('memo_export_history_mismatch','Memo identity or revision chain differs')
     if by_revision.get(view['revision'])!=view['body_hash'] or any(e['body_hash']!=by_revision.get(e['revision']) for e in packet['review_history']):raise CreditError('memo_export_history_mismatch','Review events differ from revisions')
     references={fingerprint(r) for c in body['claims'] for r in c['calculation_refs']}
     if set(view['calculations'])!=references:raise CreditError('memo_export_math_mismatch','Rendered calculation references differ')
     receipts={fingerprint(r['reference']):r for r in packet['calculation_receipts']}
     if len(receipts)!=len(packet['calculation_receipts']):raise CreditError('memo_export_math_mismatch','Duplicate receipts')
+    referenced = set()
+    for version in packet['versions']:
+        historical = version['body']
+        if (historical['as_of'], historical['mode']) != (body['as_of'], body['mode']) or body['mode'] not in {'source_available','system_known'}:
+            raise CreditError('memo_cutoff','Memo replay policy changed')
+        if set(historical['context']['document_ids']) != set(docs):
+            raise CreditError('memo_cutoff','Document selection differs from review')
+        check_documents(docs, packet.get('ingested_at',{}), body['as_of'], body['mode'])
+        for claim in historical['claims']:
+            if claim['review_state']=='approved':
+                check_approval_scope(claim)
+            for ref in claim['calculation_refs']:
+                key = fingerprint(ref)
+                referenced.add(key)
+                if key not in receipts or ref not in historical['context']['calculation_refs']:
+                    raise CreditError('memo_export_math_mismatch','Missing or unselected receipt')
+                check_calculation_time(receipts[key]['record'],body['as_of'],body['mode'])
+    if set(receipts) != referenced:
+        raise CreditError('memo_export_math_mismatch','Unreferenced receipt')
     for refkey,display in view['calculations'].items():
         receipt=receipts.get(refkey)
-        if not receipt or receipt['record']!=display['record']:raise CreditError('memo_export_math_mismatch','Display not bound to receipt')
+        if not receipt or receipt['record']!=display['record'] or receipt['reference']!=display['reference'] or display['status'] not in {'stale',receipt['record']['status']}:raise CreditError('memo_export_math_mismatch','Display not bound to receipt')
         raw=receipt['record'];expected=None if display['status'] in {'stale','uncomputed'} else raw.get('value')
         if display['value']!=expected or display['published_periods']!=(raw.get('periods',[]) if display['status']!='stale' else []):raise CreditError('memo_export_math_mismatch','Displayed numbers differ')
     for receipt in packet['calculation_receipts']:
         ref=receipt['reference'];record=receipt['record'];unsigned={k:v for k,v in record.items() if k!='calculation_id'}
-        if fingerprint(unsigned)!=ref['id']:raise CreditError('memo_export_math_mismatch','Receipt identity differs')
+        if (ref['kind']!='contract' and record.get('calculation_id')!=ref['id']) or fingerprint(unsigned)!=ref['id']:raise CreditError('memo_export_math_mismatch','Receipt identity differs')
         ref=receipt['reference'];raw=receipt['record']
         if ref['kind']=='contract':
             from .terms import evaluate
@@ -104,24 +125,11 @@ def verify_memo(out):
             result=calculate(receipt['facts'],raw['issuer_id'],raw['start'],raw['end'],raw['as_of'],raw['mode'],raw['source_kind'])
             if fingerprint(result)!=ref['id']:raise CreditError('memo_export_math_mismatch','Accounting replay differs')
         else:
-            from .published import reconstruct
-            payload=deepcopy(receipt['payload'])
-            if fingerprint({k:payload[k] for k in ['manifest','source','index','oracle']})!=raw['input_hash']:raise CreditError('memo_export_math_mismatch','Published input content hash differs')
-            # Original result v1 retained source field iteration order in field_spans.
-            # Canonical JSON sorts mapping keys; restore that recorded order without
-            # changing source bytes, fields, spans, formula, arithmetic or result ID.
-            periods={p['period']:p for p in raw['periods']}
-            if raw['status']=='reproduced':
-                for period in payload['oracle']['periods']:
-                    fields=period['fields'];ordered={}
-                    for span in periods[period['period']]['field_spans']:
-                        matches=[k for k,v in fields.items() if v['span']==span]
-                        if len(matches)!=1 or matches[0] in ordered:raise CreditError('memo_export_math_mismatch','Published span ordering is not a field permutation')
-                        ordered[matches[0]]=fields[matches[0]]
-                    if set(ordered)!=set(fields):raise CreditError('memo_export_math_mismatch','Published receipt omits field spans')
-                    period['fields']=ordered
-            result=reconstruct(payload,raw['as_of'],raw['mode'])
-            if fingerprint(result)!=ref['id']:raise CreditError('memo_export_math_mismatch','Published reconstruction differs')
+            from .published import replay_published
+            payload = receipt.get('payload')
+            if not isinstance(payload,dict) or payload.get('manifest',{}).get('issuer_id') != body['context']['issuer_id']:
+                raise CreditError('memo_export_math_mismatch','Published source missing or issuer differs')
+            replay_published(raw, payload)
     if render_memo(view)!=(out/'memo.md').read_text():raise CreditError('memo_export_render_mismatch','Rendered memo differs')
     return {'status':'verified','memo_id':view['memo_id'],'revision':view['revision'],'claims':len(body['claims']),'calculation_receipts':len(packet['calculation_receipts']),
             'human_validation':'pending','notice':'Offline source/arithmetic replay, not independent approval, semantic or operative validity'}

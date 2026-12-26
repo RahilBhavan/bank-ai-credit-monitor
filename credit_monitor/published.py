@@ -107,6 +107,33 @@ def reconstruct(payload,as_of,mode):
     return base
 
 
+def replay_published(raw, payload):
+    """Replay a stored receipt from its canonical input, including timing checks."""
+    from copy import deepcopy
+    payload = deepcopy(payload)
+    if not {'manifest','source','index','oracle'} <= payload.keys():
+        raise CreditError('missing_published_input','Incomplete published receipt')
+    if payload.get('input_hash') != raw['input_hash'] or not payload.get('ingested_at'):
+        raise CreditError('missing_published_input', 'Published receipt or ingestion time missing')
+    timestamp(payload['ingested_at'])
+    if fingerprint({k:payload[k] for k in ['manifest','source','index','oracle']})!=raw['input_hash']:raise CreditError('memo_export_math_mismatch','Published input content hash differs')
+    # Original result v1 retained source field iteration order in field_spans.
+    # Canonical JSON sorts mapping keys; restore that recorded order without
+    # changing source bytes, fields, spans, formula, arithmetic or result ID.
+    periods={p['period']:p for p in raw['periods']}
+    if raw['status']=='reproduced':
+        for period in payload['oracle']['periods']:
+            fields=period['fields'];ordered={}
+            for span in periods[period['period']]['field_spans']:
+                matches=[k for k,v in fields.items() if v['span']==span]
+                if len(matches)!=1 or matches[0] in ordered:raise CreditError('memo_export_math_mismatch','Published span ordering is not a field permutation')
+                ordered[matches[0]]=fields[matches[0]]
+            if set(ordered)!=set(fields):raise CreditError('memo_export_math_mismatch','Published receipt omits field spans')
+            period['fields']=ordered
+    result=reconstruct(payload,raw['as_of'],raw['mode'])
+    if fingerprint(result)!=raw['calculation_id']:raise CreditError('memo_export_math_mismatch','Published reconstruction differs')
+
+
 class PublishedService:
     def __init__(self,store):
         self.store=store
@@ -155,4 +182,13 @@ class PublishedService:
         if not row:raise CreditError('unknown_calculation','No published reconstruction with this ID')
         r=json.loads(row[0])
         if fingerprint(r)!=key:raise CreditError('corrupt_calculation','Published result hash differs')
-        return {'calculation_id':key,**r}
+        result = {'calculation_id':key,**r}
+        replay_published(result, self.payload(r['input_hash']))
+        return result
+
+    def payload(self, key):
+        with closing(self.store.connect()) as db:
+            row = db.execute('SELECT ingested_at FROM published_inputs WHERE id=?',(key,)).fetchone()
+        if not row:
+            raise CreditError('missing_published_input','Source ingestion record unavailable')
+        return {**json.loads(self.store.blob(key)), 'input_hash':key, 'ingested_at':row[0]}
