@@ -15,7 +15,7 @@ COMMANDS={
  'inventory-override':['id','item','priority','disposition','reason','expected-revision'],
  'dependency-capture':['version','testing-date','as-of','mode'],'dependency-compare':['before','after'],'dependency-impact':['id'],
  'model-run':['context','replay'],'model-run-record':['id'],'memo-from-run':['run','as-of','mode','title'],
- 'memo':['id'],'memo-history':['id'],'memo-change':['id','expected-revision','action','payload'],'memo-export':['id','out'],'memo-verify':['bundle'],'reconcile':[]}
+ 'memo-published':['id','as-of','mode'],'memo':['id'],'memo-history':['id'],'memo-change':['id','expected-revision','action','payload'],'memo-export':['id','out'],'memo-verify':['bundle'],'reconcile':[]}
 PATH_ARGS={'manifest','proposal','root','fixture','context','replay','payload','out','bundle'}
 def make_server(store,port=8765,workspace=None):
     workspace=Path(workspace or Path.cwd()).resolve()

@@ -14,3 +14,4 @@ summary{padding:12px 0}input[type=checkbox]{width:24px;height:24px;margin:0;flex
 #result-summary{font-weight:600;overflow-wrap:anywhere}#catalog-status{color:var(--muted)}
 #return-workflow{margin:0 8px 8px 0}#open-evidence{margin-bottom:8px}
 @media(max-width:850px){header{padding-bottom:16px}header h1{font-size:28px}main{gap:24px}nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}nav button{padding:8px 4px}pre,#source-text{max-height:none}form{margin-bottom:24px}h2{font-size:22px}.notice{font-size:14px}#evidence-panel{scroll-margin-top:16px}}
+#ratio-bridge{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#ratio-bridge:not(:empty){border-top:2px solid var(--ink);padding-bottom:24px}#ratio-bridge p{margin:8px 0;text-wrap:pretty}
