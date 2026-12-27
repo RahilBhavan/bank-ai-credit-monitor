@@ -19,6 +19,16 @@ def check_review_labels(packet):
     require(set(packet) - {'ingested_at'} == {'schema_version','view','documents','calculation_receipts',
                                               'review_history','versions','evidence_meaning'})
     require(packet['evidence_meaning'] == EVIDENCE_MEANING)
+    document_fields = {
+        'accession','filename','source_url','sha256','representation','role','filed_date',
+        'captured_at','source_kind','coverage','predecessors','report_period','event_date',
+        'availability_basis','issuer_id','issuer_name','family_id','currency','parser_version',
+        'text_sha256','available_upper_bound','metadata_origin','ingest_status','parse_issues',
+        'approval_state','effectiveness_status','document_id',
+    }
+    for doc in packet['documents']:
+        require(set(doc) == document_fields)
+        require(doc['approval_state'] == 'unreviewed' and doc['effectiveness_status'] == 'unknown')
     stamps = packet.get('ingested_at', {})
     require(isinstance(stamps, dict) and stamps.keys() <= {d['document_id'] for d in packet['documents']})
     for stamp in stamps.values():
@@ -26,6 +36,8 @@ def check_review_labels(packet):
     for receipt in packet['calculation_receipts']:
         extra = {'contract':'proposal', 'accounting':'facts', 'published':'payload'}[receipt['reference']['kind']]
         require(set(receipt) == {'record','reference',extra})
+        if extra == 'payload':
+            require(set(receipt['payload']) == {'manifest','source','index','oracle','input_hash','ingested_at'})
     for version in packet['versions']:
         require(set(version) == {'body','body_hash','revision'})
     view = packet['view']
@@ -49,6 +61,8 @@ def check_review_labels(packet):
             check_transition(prior, current, packet['review_history'][index], require)
         prior = current
         body = version['body']
+        require(set(body) == {'schema_version','title','context','as_of','mode','source_binding',
+                              'claims','open_items','origin_run','human_validation','notice'})
         require(body['human_validation'] == 'pending')
         for claim in body['claims']:
             fields = {'kind','text','evidence','contrary_evidence','calculation_refs'}

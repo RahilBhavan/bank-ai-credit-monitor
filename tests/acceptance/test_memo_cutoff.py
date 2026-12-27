@@ -130,6 +130,7 @@ class MemoCutoff(unittest.TestCase):
         manifest = json.loads((out/'manifest.json').read_text())
         original = (out/'memo.json').read_text()
         for target, field, value in [
+            ('payload','human_validation','approved'), ('body','committee_status','approved'),
             ('version','human_validation','approved'), ('receipt','validation','approved'),
             ('ingestion','human_validation','approved'), ('calc','human_validation','complete'), ('view','committee_status','approved'),
             ('event','action','committee_approved'), ('event','subject','Credit Committee'),
@@ -139,7 +140,8 @@ class MemoCutoff(unittest.TestCase):
             view = packet['view']
             body = view['body']
             event = packet['review_history'][0]
-            targets = dict(version=packet['versions'][0], receipt=packet['calculation_receipts'][0],
+            targets = dict(body=body, payload=packet['calculation_receipts'][0]['payload'],
+                           version=packet['versions'][0], receipt=packet['calculation_receipts'][0],
                            ingestion=packet['ingested_at'], calc=next(iter(view['calculations'].values())), view=view,
                            event=event, packet=packet, claim=body['claims'][0], item=body['open_items'][0])
             targets[target][field] = value
