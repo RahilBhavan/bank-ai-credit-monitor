@@ -19,6 +19,15 @@ def check_review_labels(packet):
     require(set(packet) - {'ingested_at'} == {'schema_version','view','documents','calculation_receipts',
                                               'review_history','versions','evidence_meaning'})
     require(packet['evidence_meaning'] == EVIDENCE_MEANING)
+    stamps = packet.get('ingested_at', {})
+    require(isinstance(stamps, dict) and stamps.keys() <= {d['document_id'] for d in packet['documents']})
+    for stamp in stamps.values():
+        timestamp(stamp)
+    for receipt in packet['calculation_receipts']:
+        extra = {'contract':'proposal', 'accounting':'facts', 'published':'payload'}[receipt['reference']['kind']]
+        require(set(receipt) == {'record','reference',extra})
+    for version in packet['versions']:
+        require(set(version) == {'body','body_hash','revision'})
     view = packet['view']
     require(set(view) == {'memo_id','revision','body_hash','status','body','calculations','human_validation'})
     for calc in view['calculations'].values():
