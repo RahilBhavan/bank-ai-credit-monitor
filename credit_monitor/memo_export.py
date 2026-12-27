@@ -1,5 +1,6 @@
 """Atomic local memo export and pure offline source/arithmetic replay. No model/network."""
 from contextlib import closing
+from copy import deepcopy
 from hashlib import sha256
 import json,os,re,shutil,tempfile
 from pathlib import Path
@@ -31,21 +32,70 @@ def check_review_labels(packet):
         stamp = timestamp(event['recorded_at'])
         require(previous is None or stamp >= previous)
         previous = stamp
-    for version in packet['versions']:
+    prior = None
+    for index, version in enumerate(packet['versions']):
+        require(version['revision'] == index)
+        current = version['body']
+        if prior is not None:
+            check_transition(prior, current, packet['review_history'][index], require)
+        prior = current
         body = version['body']
         require(body['human_validation'] == 'pending')
         for claim in body['claims']:
+            fields = {'kind','text','evidence','contrary_evidence','calculation_refs'}
+            require(set(claim) == fields | {'claim_id','review_state','review_reason','review_subject'})
+            require(claim['claim_id'] == fingerprint({k: claim[k] for k in fields}))
             require(claim['review_state'] in ('proposed','approved','rejected'))
             if claim['review_state'] == 'proposed':
                 require(claim['review_reason'] is None and claim['review_subject'] is None)
             else:
                 require(version['revision'] > 0 and claim['review_reason'] and claim['review_subject'])
         for item in body['open_items']:
+            require(set(item) == {'question','item_id','reason','disposition'})
+            require(item['item_id'] == fingerprint(item['question']))
             require(item['disposition'] in (None,'investigate','acknowledge_unknown'))
             if item['disposition'] is None:
                 require(item['reason'] is None)
             else:
                 require(version['revision'] > 0 and item['reason'])
+
+
+def check_transition(prior, current, event, require):
+    """Only one local operator action may separate consecutive snapshots."""
+    expected = deepcopy(prior)
+    action = event['action']
+    if action == 'refresh_sources':
+        expected['source_binding'] = current['source_binding']
+        for c in expected['claims']:
+            c.update(review_state='proposed', review_reason=None, review_subject=None)
+        for q in expected['open_items']:
+            q.update(disposition=None, reason=None)
+        question = 'Source inventory changed; inspect new evidence before using retained claims'
+        if prior['source_binding'] != current['source_binding'] and not any(
+                q['question'] == question for q in expected['open_items']):
+            expected['open_items'].append(dict(item_id=fingerprint(question), question=question,
+                                               disposition=None, reason=None))
+    else:
+        key = 'open_items' if action == 'dispose_unknown' else 'claims'
+        require(len(prior[key]) == len(current[key]) > 0)
+        changed = [i for i, old in enumerate(prior[key]) if old != current[key][i]]
+        require(len(changed) <= 1)
+        # Repeating a valid decision with the same reason can be a no-op.
+        eligible = False
+        for i in changed or range(len(current[key])):
+            row = current[key][i]
+            if action == 'review_claim' and row['review_subject'] == event['subject']:
+                expected[key][i].update({k: row[k] for k in ('review_state','review_subject','review_reason')})
+            elif action == 'dispose_unknown' and row['disposition']:
+                expected[key][i].update(disposition=row['disposition'], reason=row['reason'])
+            elif action == 'edit_claim' and row['review_state'] == 'proposed':
+                expected[key][i] = row
+            else:
+                continue
+            eligible = True
+            break
+        require(eligible)
+    require(expected == current)
 
 
 def export_memo(store,key,out):

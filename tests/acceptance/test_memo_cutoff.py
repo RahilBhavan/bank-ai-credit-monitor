@@ -72,6 +72,38 @@ class MemoCutoff(unittest.TestCase):
             with self.subTest(revisions=[e['revision'] for e in events]), self.assertRaises(CreditError):
                 verify_memo(out)
 
+    def test_revision_cannot_invent_review(self):
+        draft = self.service.from_published(self.calc['calculation_id'], JUNE, 'source_available')
+        key = draft['memo_id']
+        self.service.change(key, 0, 'review_claim', dict(
+            claim_id=draft['body']['claims'][0]['claim_id'], decision='approved', reason='test'))
+        out = self.root/'transitions'
+        export_memo(self.store, key, out)
+        original = (out/'memo.json').read_text()
+        manifest = json.loads((out/'manifest.json').read_text())
+        for change in ('subject','new_claim','disposition','refresh'):
+            packet = json.loads(original)
+            view = packet['view']
+            body = view['body']
+            event = packet['review_history'][-1]
+            if change == 'subject':
+                body['claims'][0]['review_subject'] = 'Credit Committee'
+            elif change == 'new_claim':
+                body['claims'].append(body['claims'][0])
+            elif change == 'disposition':
+                body['open_items'][0].update(disposition='investigate', reason='test')
+            else:
+                event['action'] = 'refresh_sources'
+            view['body_hash'] = event['body_hash'] = fingerprint(body)
+            packet['versions'][-1].update(body=body, body_hash=view['body_hash'])
+            (out/'memo.json').write_text(json.dumps(packet))
+            (out/'memo.md').write_text(render_memo(view))
+            for file in manifest['files']:
+                manifest['files'][file] = sha256((out/file).read_bytes()).hexdigest()
+            (out/'manifest.json').write_text(json.dumps(manifest))
+            with self.subTest(change=change), self.assertRaises(CreditError):
+                verify_memo(out)
+
     def test_unearned_status(self):
         draft = self.service.from_published(self.calc['calculation_id'], JUNE, 'source_available')
         out = self.root/'status'
