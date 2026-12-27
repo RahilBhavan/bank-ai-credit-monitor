@@ -5,7 +5,7 @@ from hashlib import sha256
 import json,os,re,shutil,tempfile
 from pathlib import Path
 from .evidence import CreditError,timestamp,canonical,fingerprint,normalize,read_json
-from .memo import MemoService,render_memo,review_status,check_calculation_time,check_documents,check_approval_scope
+from .memo import REVIEW_NOTICE,MemoService,render_memo,review_status,check_calculation_time,check_documents,check_approval_scope
 
 
 EVIDENCE_MEANING = 'source integrity and recorded arithmetic; not independent domain/identity validation'
@@ -63,6 +63,13 @@ def check_review_labels(packet):
         body = version['body']
         require(set(body) == {'schema_version','title','context','as_of','mode','source_binding',
                               'claims','open_items','origin_run','human_validation','notice'})
+        require(body['schema_version'] == 'review-memo.v1' and body['notice'] == REVIEW_NOTICE)
+        context = body['context']
+        require(set(context) == {'schema_version','issuer_id','document_ids','calculation_refs',
+                                 'family_id','facility_id','request','max_steps'})
+        require(context['schema_version'] == 'model-context.v1')
+        for ref in context['calculation_refs']:
+            require(set(ref) == {'kind','id'} and ref['kind'] in ('contract','accounting','published'))
         require(body['human_validation'] == 'pending')
         for claim in body['claims']:
             fields = {'kind','text','evidence','contrary_evidence','calculation_refs'}

@@ -7,6 +7,7 @@ from .model_boundary import ProposalService
 from .term_store import local_subject
 
 
+REVIEW_NOTICE = 'Local operator review; qualifications/operative validity not independently established'
 PUBLISHED_OBSERVATION = 'The displayed leverage matches the issuer reconciliation.'
 
 
@@ -69,7 +70,7 @@ class MemoService:
         questions=list(validated['unresolved'])+['Source coverage incomplete: '+d['document_id'] for d in docs.values() if d['coverage']!='complete_document']
         body={'schema_version':'review-memo.v1','title':title,'context':context,'as_of':cut.isoformat(),'mode':mode,'source_binding':self.source_binding(context),
               'claims':claims,'open_items':[{'item_id':fingerprint(q),'question':q,'disposition':None,'reason':None} for q in sorted(set(questions))],
-              'origin_run':run_id,'human_validation':'pending','notice':'Local operator review; qualifications/operative validity not independently established'}
+              'origin_run':run_id,'human_validation':'pending','notice':REVIEW_NOTICE}
         key=fingerprint(body)
         with closing(self.store.connect()) as db,db:
             db.execute('BEGIN IMMEDIATE');old=db.execute('SELECT revision FROM memos WHERE id=?',(key,)).fetchone()
