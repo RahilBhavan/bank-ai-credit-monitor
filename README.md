@@ -39,7 +39,7 @@ python3 -m credit_monitor.web_server --store artifacts/syn --port 8765
 Observed on 2026-11-28 with Python 3.14.8 on Linux, from a clean clone:
 
 ```bash
-python3 -m unittest discover -s tests/acceptance   # 149 tests, 0 skipped, OK
+python3 -m unittest discover -s tests/acceptance   # includes cutoff and review-history regressions
 python3 -m unittest discover -s tests/loop         # 11 tests, OK
 python3 -m unittest tests.test_council_migration   # 4 tests, OK
 ```

@@ -10,6 +10,12 @@ from .term_store import local_subject
 PUBLISHED_OBSERVATION = 'The displayed leverage matches the issuer reconciliation.'
 
 
+def review_status(body):
+    reviewed = (body['claims'] and all(c['review_state'] == 'approved' for c in body['claims'])
+                and all(q['disposition'] in {'investigate', 'acknowledge_unknown'} for q in body['open_items']))
+    return 'reviewed' if reviewed else 'draft'
+
+
 def check_approval_scope(claim):
     # A reported reconciliation can substantiate only its own arithmetic.
     if any(r['kind']=='published' for r in claim['calculation_refs']):
@@ -139,8 +145,7 @@ class MemoService:
                 check_approval_scope(claim)
             for ref in claim['calculation_refs']:
                 r=self.calculation(ref,body['context'],docs,body);calculations[fingerprint(ref)]=r;stale|=r['status']=='stale'
-        reviewed=bool(body['claims']) and all(c['review_state']=='approved' for c in body['claims']) and all(q['disposition'] for q in body['open_items'])
-        return {'memo_id':key,'revision':revision,'body_hash':fingerprint(body),'status':'stale' if stale else ('reviewed' if reviewed else 'draft'),
+        return {'memo_id':key,'revision':revision,'body_hash':fingerprint(body),'status':'stale' if stale else review_status(body),
                 'body':body,'calculations':calculations,'human_validation':'pending'}
 
     def get(self,key,revision=None):

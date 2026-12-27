@@ -72,6 +72,25 @@ class MemoCutoff(unittest.TestCase):
             with self.subTest(revisions=[e['revision'] for e in events]), self.assertRaises(CreditError):
                 verify_memo(out)
 
+    def test_unearned_status(self):
+        draft = self.service.from_published(self.calc['calculation_id'], JUNE, 'source_available')
+        out = self.root/'status'
+        export_memo(self.store, draft['memo_id'], out)
+        manifest = json.loads((out/'manifest.json').read_text())
+        original = (out/'memo.json').read_text()
+        for field, value in [('status','reviewed'), ('status','approved by committee'),
+                             ('human_validation','complete')]:
+            packet = json.loads(original)
+            view = packet['view']
+            view[field] = value
+            (out/'memo.json').write_text(json.dumps(packet))
+            (out/'memo.md').write_text(render_memo(view))
+            for file in manifest['files']:
+                manifest['files'][file] = sha256((out/file).read_bytes()).hexdigest()
+            (out/'manifest.json').write_text(json.dumps(manifest))
+            with self.subTest(field=field, value=value), self.assertRaises(CreditError):
+                verify_memo(out)
+
     def test_offline_rebound(self):
         v = self.service.create(self.ctx,self.proposal,JUNE,'source_available')
         for field, value in [('as_of',MAY),('mode','system_known')]:

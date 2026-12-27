@@ -4,7 +4,7 @@ from hashlib import sha256
 import json,os,re,shutil,tempfile
 from pathlib import Path
 from .evidence import CreditError,canonical,fingerprint,normalize,read_json
-from .memo import MemoService,render_memo,check_calculation_time,check_documents,check_approval_scope
+from .memo import MemoService,render_memo,review_status,check_calculation_time,check_documents,check_approval_scope
 
 
 def export_memo(store,key,out):
@@ -72,6 +72,11 @@ def verify_memo(out):
         if normalized.encode()!=text:raise CreditError('memo_export_parser_mismatch','Normalization differs from archived text')
         texts[doc['document_id']]=text.decode()
     view=packet['view'];body=view['body']
+    # Offline evidence can require staleness but cannot disprove a live source change.
+    stale = any(c['status'] == 'stale' for c in view['calculations'].values())
+    if (view.get('human_validation') != 'pending' or body.get('human_validation') != 'pending'
+            or (view.get('status') != 'stale' and (stale or view.get('status') != review_status(body)))):
+        raise CreditError('memo_export_status_mismatch', 'Unsupported validation or review status')
     if fingerprint(body)!=view['body_hash']:raise CreditError('memo_export_body_mismatch','Memo body differs')
     for claim in body['claims']:
         for span in claim['evidence']+claim['contrary_evidence']:
