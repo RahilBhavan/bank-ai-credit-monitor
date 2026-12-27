@@ -91,6 +91,34 @@ class MemoCutoff(unittest.TestCase):
             with self.subTest(field=field, value=value), self.assertRaises(CreditError):
                 verify_memo(out)
 
+    def test_unsupported_review_metadata(self):
+        draft = self.service.from_published(self.calc['calculation_id'], JUNE, 'source_available')
+        out = self.root/'metadata'
+        export_memo(self.store, draft['memo_id'], out)
+        manifest = json.loads((out/'manifest.json').read_text())
+        original = (out/'memo.json').read_text()
+        for target, field, value in [
+            ('calc','human_validation','complete'), ('view','committee_status','approved'),
+            ('event','action','committee_approved'), ('event','subject','Credit Committee'),
+            ('packet','evidence_meaning','verified'), ('claim','review_state','approved'),
+            ('claim','review_state','committee_approved'), ('item','disposition','approved')]:
+            packet = json.loads(original)
+            view = packet['view']
+            body = view['body']
+            event = packet['review_history'][0]
+            targets = dict(calc=next(iter(view['calculations'].values())), view=view,
+                           event=event, packet=packet, claim=body['claims'][0], item=body['open_items'][0])
+            targets[target][field] = value
+            view['memo_id'] = view['body_hash'] = event['body_hash'] = fingerprint(body)
+            packet['versions'][0].update(body=body, body_hash=view['body_hash'])
+            (out/'memo.json').write_text(json.dumps(packet))
+            (out/'memo.md').write_text(render_memo(view))
+            for file in manifest['files']:
+                manifest['files'][file] = sha256((out/file).read_bytes()).hexdigest()
+            (out/'manifest.json').write_text(json.dumps(manifest))
+            with self.subTest(target=target, field=field), self.assertRaises(CreditError):
+                verify_memo(out)
+
     def test_offline_rebound(self):
         v = self.service.create(self.ctx,self.proposal,JUNE,'source_available')
         for field, value in [('as_of',MAY),('mode','system_known')]:

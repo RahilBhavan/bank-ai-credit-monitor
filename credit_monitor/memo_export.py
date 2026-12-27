@@ -3,8 +3,49 @@ from contextlib import closing
 from hashlib import sha256
 import json,os,re,shutil,tempfile
 from pathlib import Path
-from .evidence import CreditError,canonical,fingerprint,normalize,read_json
+from .evidence import CreditError,timestamp,canonical,fingerprint,normalize,read_json
 from .memo import MemoService,render_memo,review_status,check_calculation_time,check_documents,check_approval_scope
+
+
+EVIDENCE_MEANING = 'source integrity and recorded arithmetic; not independent domain/identity validation'
+
+
+def check_review_labels(packet):
+    def require(ok):
+        if not ok:
+            raise CreditError('memo_export_history_mismatch', 'Unsupported review metadata')
+
+    require(set(packet) - {'ingested_at'} == {'schema_version','view','documents','calculation_receipts',
+                                              'review_history','versions','evidence_meaning'})
+    require(packet['evidence_meaning'] == EVIDENCE_MEANING)
+    view = packet['view']
+    require(set(view) == {'memo_id','revision','body_hash','status','body','calculations','human_validation'})
+    for calc in view['calculations'].values():
+        require(set(calc) == {'reference','status','value','published_periods','record','human_validation'})
+        require(calc['human_validation'] == 'pending')
+    previous = None
+    for index, event in enumerate(packet['review_history']):
+        require(set(event) == {'revision','action','subject','recorded_at','body_hash'})
+        actions = {'review_claim','dispose_unknown','edit_claim','refresh_sources'} if index else {'created'}
+        require(event['action'] in actions and re.fullmatch(r'osuid:[0-9]+', event['subject']))
+        stamp = timestamp(event['recorded_at'])
+        require(previous is None or stamp >= previous)
+        previous = stamp
+    for version in packet['versions']:
+        body = version['body']
+        require(body['human_validation'] == 'pending')
+        for claim in body['claims']:
+            require(claim['review_state'] in ('proposed','approved','rejected'))
+            if claim['review_state'] == 'proposed':
+                require(claim['review_reason'] is None and claim['review_subject'] is None)
+            else:
+                require(version['revision'] > 0 and claim['review_reason'] and claim['review_subject'])
+        for item in body['open_items']:
+            require(item['disposition'] in (None,'investigate','acknowledge_unknown'))
+            if item['disposition'] is None:
+                require(item['reason'] is None)
+            else:
+                require(version['revision'] > 0 and item['reason'])
 
 
 def export_memo(store,key,out):
@@ -33,7 +74,7 @@ def export_memo(store,key,out):
             receipt['payload'] = PublishedService(store).payload(raw['input_hash'])
             replay_published(raw, receipt['payload'])
         records.append(receipt)
-    packet={'schema_version':'memo-replay.v1','view':view,'documents':docs,'ingested_at':service.ingestion_times(selected),'calculation_receipts':records,'review_history':service.history(key),'versions':versions,'evidence_meaning':'source integrity and recorded arithmetic; not independent domain/identity validation'}
+    packet={'schema_version':'memo-replay.v1','view':view,'documents':docs,'ingested_at':service.ingestion_times(selected),'calculation_receipts':records,'review_history':service.history(key),'versions':versions,'evidence_meaning':EVIDENCE_MEANING}
     out.parent.mkdir(parents=True,exist_ok=True);stage=Path(tempfile.mkdtemp(prefix='.memo-stage-',dir=out.parent))
     try:
         (stage/'blobs').mkdir()
@@ -95,6 +136,10 @@ def verify_memo(out):
         if (not isinstance(event, dict) or type(event.get('revision')) is not int
                 or event['revision'] != revision or event.get('body_hash') != by_revision[revision]):
             raise CreditError('memo_export_history_mismatch','Review events differ from revisions')
+    try:
+        check_review_labels(packet)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CreditError('memo_export_history_mismatch','Malformed review metadata') from exc
     references={fingerprint(r) for c in body['claims'] for r in c['calculation_refs']}
     if set(view['calculations'])!=references:raise CreditError('memo_export_math_mismatch','Rendered calculation references differ')
     receipts={fingerprint(r['reference']):r for r in packet['calculation_receipts']}
