@@ -45,3 +45,34 @@ class CrossCheck(unittest.TestCase):
         from credit_monitor.evidence import CreditError
         with self.assertRaises(CreditError):
             xbrl.fetch_companyfacts(xbrl.CIK, 'unused', None)
+
+    def test_unexpected_telus_evidence(self):
+        extra = dict(self.facts[0], issuer=xbrl.TELUS, accession=xbrl.UNTAGGED_ACCESSION)
+        rows = xbrl.check(self.inputs, self.facts + [extra])
+        self.assertEqual([r['status'] for r in rows[:17]], ['review'] * 17)
+
+    def test_calculation_mutation_and_cli_errors(self):
+        import json
+        import subprocess
+        import sys
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+
+        def audit(*args):
+            return subprocess.run([sys.executable, '-m', 'credit_monitor.xbrl', *args],
+                                  capture_output=True, text=True)
+
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / 'calculation.json'
+            self.assertEqual(audit('--companyfacts', path).returncode, 2)
+            data = json.loads((xbrl.ROOT / 'apple-fy2025-inputs.json').read_text())
+            for target in ('selected', 'fact'):
+                part = data['inputs']['operating_cash_flow']
+                obj = part if target == 'selected' else part['fact']
+                original = obj['value']
+                obj['value'] = '111483000000'
+                path.write_text(json.dumps(data))
+                result = audit('--calculation', path)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertEqual(json.loads(result.stdout)['rows'][-2]['status'], 'review')
+                obj['value'] = original

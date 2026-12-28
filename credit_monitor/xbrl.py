@@ -6,8 +6,8 @@ import os
 from pathlib import Path
 
 from .acquisition import fetch_companyfacts
-from .evidence import MAX_DOCUMENT, read_json
-from .financial import CIK, END, START, TAGS, decimal_value
+from .evidence import CreditError, MAX_DOCUMENT, read_json
+from .financial import CIK, DEFINITION, END, START, TAGS, decimal_value
 from .metrics_adapter import PIN
 from .published import ROLES
 
@@ -18,7 +18,7 @@ UNTAGGED_ACCESSION = '0001628280-24-021939'
 APPLE_ACCESSION = '0000320193-25-000079'
 
 
-def reported_inputs():
+def reported_inputs(calculation=ROOT / 'apple-fy2025-inputs.json'):
     folder = ROOT / 'telus-2024q1'
     manifest = read_json(folder / 'manifest.json')
     for name in ('source-transcription.txt', 'index-transcription.txt'):
@@ -46,11 +46,30 @@ def reported_inputs():
     # FY2025 10-K cash flows, USD millions converted to USD. Payments use
     # the positive magnitude convention of the US GAAP payments concept.
     amounts = {'operating_cash_flow': '111482000000', 'capital_expenditures': '12715000000'}
+    calc = read_json(calculation)
+    scope = dict(definition_id=DEFINITION, issuer_id=CIK, start=START, end=END,
+                 unit='USD', source_kind='real_source', status='computed')
+    if any(calc[k] != v for k, v in scope.items()) or set(calc['inputs']) != set(TAGS):
+        raise ValueError('Expected a computed Apple FY2025 real-source FCF calculation')
+    pinned = load_extract()
     for field, tag in TAGS.items():
-        rows.append(dict(issuer=CIK, field=field, tag=tag, reported=amounts[field],
-                         accession=APPLE_ACCESSION, filed='2025-10-31', start=START,
-                         end=END, unit='USD', source='https://www.sec.gov/Archives/edgar/'
-                         'data/320193/000032019325000079/aapl-20250927.htm'))
+        part = calc['inputs'][field]
+        fact = part['fact']
+        if part['status'] != 'selected':
+            raise ValueError('Expected selected inputs')
+        expected = dict(issuer_id=CIK, metric=field, source_kind='real_source',
+                        context='consolidated_entity', accession=APPLE_ACCESSION,
+                        filed_date='2025-10-31', start=START, end=END, unit='USD',
+                        sign_rule='positive_payment' if field == 'capital_expenditures'
+                        else 'signed_cash_flow', source_sha256=pinned['sha256'],
+                        source_url='https://www.sec.gov/Archives/edgar/data/320193/'
+                        '000032019325000079/aapl-20250927.htm',
+                        source_pointer=next(f['pointer'] for f in pinned['facts'] if f['tag'] == tag))
+        rows.append(dict(issuer=CIK, field=field, tag=tag, reported=part['value'],
+                         recorded=fact['value'], statement=amounts[field],
+                         context_errors=[k for k, v in expected.items() if fact[k] != v],
+                         accession=fact['accession'], filed=fact['filed_date'], start=fact['start'],
+                         end=fact['end'], unit=fact['unit'], source=fact['source_url']))
     return rows
 
 
@@ -86,14 +105,20 @@ def check(inputs, facts):
     keys = ('issuer', 'tag', 'unit', 'start', 'end', 'accession', 'filed')
     for item in inputs:
         if item['issuer'] == TELUS and item['accession'] == UNTAGGED_ACCESSION:
-            rows.append(dict(item, status='no tag', reason='SEC filing index lists no XBRL files'))
+            unexpected = any(f['issuer'] == TELUS and f['accession'] == UNTAGGED_ACCESSION
+                             for f in facts)
+            rows.append(dict(item, status='review' if unexpected else 'no tag',
+                             reason='unexpected accession facts' if unexpected else
+                             'SEC filing index lists no XBRL files'))
             continue
         matches = [f for f in facts if all(f[k] == item[k] for k in keys)]
         values = sorted({f['value'] for f in matches})
-        ok = values == [decimal_value(item['reported'])]
+        amounts = {decimal_value(item[k]) for k in ('reported', 'recorded', 'statement')}
+        ok = not item['context_errors'] and len(values) == 1 and amounts == set(values)
         rows.append(dict(item, status='matched' if ok else 'review', values=values,
                          pointers=[f['pointer'] for f in matches],
-                         reason='exact' if ok else 'missing context' if not values
+                         reason='exact' if ok else 'calculation context differs'
+                         if item['context_errors'] else 'missing context' if not values
                          else 'conflicting facts' if len(values) > 1 else 'amount differs'))
     return rows
 
@@ -103,12 +128,21 @@ def main():
     source = parser.add_mutually_exclusive_group()
     source.add_argument('--companyfacts', type=Path, help='Apple SEC JSON snapshot')
     source.add_argument('--fetch', type=Path, help='Save Apple SEC JSON to a new file')
+    parser.add_argument('--calculation', type=Path, default=ROOT / 'apple-fy2025-inputs.json',
+                        help='JSON output of calculate-fcf for Apple FY2025')
     args = parser.parse_args()
+    try:
+        return audit(args)
+    except (CreditError, OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as exc:
+        parser.error(f'Cannot audit input: {exc}')
+
+
+def audit(args):
     if args.fetch:
         fetch_companyfacts(CIK, args.fetch, os.environ.get('SEC_USER_AGENT'))
     path = args.fetch or args.companyfacts
     snapshot = extract(path) if path else load_extract()
-    rows = check(reported_inputs(), snapshot['facts'])
+    rows = check(reported_inputs(args.calculation), snapshot['facts'])
     print(json.dumps({'apple_companyfacts_sha256': snapshot['sha256'], 'rows': rows}, indent=2))
     return int(any(row['status'] == 'review' for row in rows))
 

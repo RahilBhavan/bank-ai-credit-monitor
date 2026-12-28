@@ -38,7 +38,9 @@ python3 -m credit_monitor.web_server --store artifacts/syn --port 8765
 
 Run `python3 -m credit_monitor.xbrl` offline. Each row gives the reported value,
 source and disposition. A mismatch, conflicting values or missing mapped context
-returns `review` and exit code 1. The audit never edits inputs or approves claims.
+returns `review` and exit code 1. Invalid inputs and acquisition errors exit 2.
+The scope is reported financial figures. GEO contract terms and synthetic
+amendments are outside this check. The audit never edits inputs or approves claims.
 
 - The [TELUS 6-K index](https://www.sec.gov/Archives/edgar/data/1825155/0001628280-24-021939-index.html)
   lists no XBRL files. The shared cash cap and both periods of the reconciliation
@@ -50,6 +52,13 @@ returns `review` and exit code 1. The audit never edits inputs or approves claim
   checked December 27, 2026. The tracked extract keeps JSON pointers into the
   [pinned snapshot](docs/implementation/metrics-pin.json). Its hash identifies
   the original Companyfacts file. This is a transcription check, not independent review.
+
+By default the audit reads the selected inputs and fact metadata saved from
+`calculate-fcf` in `fixtures/source-backed/apple-fy2025-inputs.json`. Pass
+`--calculation artifacts/calculation.json` to check your own Apple FY2025
+real-source calculation output. Both the selected value and the underlying
+fact must agree with the statement transcription and SEC extract. The
+calculation and extract share the same pinned Companyfacts source.
 
 Use `--companyfacts PATH` to repeat against the full Apple Companyfacts JSON,
 or `--fetch artifacts/apple.json` to download a fresh copy with an authorized
