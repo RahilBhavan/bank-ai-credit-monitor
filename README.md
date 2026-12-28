@@ -34,6 +34,29 @@ python3 -m credit_monitor --store artifacts/syn import --manifest evals/fixtures
 python3 -m credit_monitor.web_server --store artifacts/syn --port 8765
 ```
 
+## Check reported figures against SEC XBRL
+
+Run `python3 -m credit_monitor.xbrl` offline. Each row gives the reported value,
+source and disposition. A mismatch, conflicting values or missing mapped context
+returns `review` and exit code 1. The audit never edits inputs or approves claims.
+
+- The [TELUS 6-K index](https://www.sec.gov/Archives/edgar/data/1825155/0001628280-24-021939-index.html)
+  lists no XBRL files. The shared cash cap and both periods of the reconciliation
+  get `no tag` for this accession only. This says nothing about other filings.
+- The U.S. fallback covers both inputs to the existing Apple FY2025 free cash flow
+  calculation. The [10-K cash flow statement](https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm)
+  reports operating cash of 111,482 and PP&E payments of (12,715) in USD millions.
+  Compare in dollars using positive payment magnitude. Both filing pages were
+  checked December 27, 2026. The tracked extract keeps JSON pointers into the
+  [pinned snapshot](docs/implementation/metrics-pin.json). Its hash identifies
+  the original Companyfacts file. This is a transcription check, not independent review.
+
+Use `--companyfacts PATH` to repeat against the full Apple Companyfacts JSON,
+or `--fetch artifacts/apple.json` to download a fresh copy with an authorized
+contact in `SEC_USER_AGENT`. A fresh snapshot may change pointers and hashes.
+Run `python3 -m unittest discover -s tests/acceptance -p test_xbrl.py` for the
+planted digit and context checks.
+
 ## What is proven and what is not
 
 Observed on 2026-11-28 with Python 3.14.8 on Linux, from a clean clone:
@@ -60,7 +83,7 @@ See [remaining validation](docs/implementation/VALIDATION.md) and [acceptance ev
 - `credit_monitor/`: Python package with a SQLite ledger, source import and replay, term extraction and review, exact-fraction accounting, dependency and amendment-impact tracing, change inventory and memo export.
 - Arithmetic uses integers and exact rationals, never binary floats, and records the source span for each input.
 - `credit_monitor/web_server.py` and `credit_monitor/web/`: a loopback-only, token-protected review UI with a closed command allowlist.
-- `evals/` and `fixtures/`: synthetic cases and one source-backed fixture. `contracts/`: schemas.
+- `evals/` and `fixtures/`: synthetic cases and source-backed fixtures. `contracts/`: schemas.
 
 ## Documentation
 
@@ -71,7 +94,7 @@ See [remaining validation](docs/implementation/VALIDATION.md) and [acceptance ev
 
 ## Sources
 
-Source corpora and delivery archives stay local pending a rights review and are not in this repository. Tracked data is limited to synthetic fixtures, one short developer transcription of a public SEC exhibit (TELUS, accession 0001628280-24-021939, filed 2024-05-09), and FinQA/ConvFinQA licence and README files. Filing text is not licensed by this project's licence.
+Source corpora and delivery archives stay local pending a rights review and are not in this repository. Tracked data is limited to synthetic fixtures, a compact Apple SEC fact extract, one short developer transcription of a public SEC exhibit (TELUS, accession 0001628280-24-021939, filed 2024-05-09), and FinQA/ConvFinQA licence and README files. Filing text is not licensed by this project's licence.
 
 ## Scope and limits
 

@@ -53,6 +53,19 @@ def acquisition_slot():
 
 def fetch(url, destination, user_agent):
     validate_sec_url(url)
+    return _download(url, destination, user_agent, 'html')
+
+
+def fetch_companyfacts(cik, destination, user_agent):
+    if not re.fullmatch(r'[0-9]{10}', cik):
+        raise CreditError('invalid_cik', 'Expected a ten-digit CIK')
+    url = f'https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json'
+    return _download(url, destination, user_agent, 'json')
+
+
+def _download(url, destination, user_agent, representation):
+    types = ({'application/json'} if representation == 'json' else
+             {'text/html', 'text/plain', 'application/xhtml+xml'})
     if not user_agent or len(user_agent) > 300 or '\n' in user_agent or '\r' in user_agent or not re.search(r'[^\s@]+@[^\s@]+\.[^\s@]+', user_agent):
         raise CreditError('contact_required', 'Provide an actual operator contact email in --user-agent; none is inferred')
     destination = Path(destination)
@@ -63,8 +76,8 @@ def fetch(url, destination, user_agent):
         with acquisition_slot(), urllib.request.build_opener(NoRedirect()).open(request, timeout=30) as response:
             if response.headers.get('Content-Encoding', 'identity') != 'identity':
                 raise CreditError('unsupported_encoding', 'Compressed network response not accepted')
-            if response.headers.get_content_type() not in {'text/html', 'text/plain', 'application/xhtml+xml'}:
-                raise CreditError('invalid_content_type', 'Expected SEC HTML/text')
+            if response.headers.get_content_type() not in types:
+                raise CreditError('invalid_content_type', f'Expected SEC {representation}')
             raw = response.read(MAX_DOCUMENT + 1)
     except urllib.error.HTTPError as exc:
         raise CreditError('acquisition_denied', f'SEC HTTP {exc.code}; no retry or evasion performed')
@@ -75,5 +88,5 @@ def fetch(url, destination, user_agent):
     destination.parent.mkdir(parents=True, exist_ok=True)
     with destination.open('xb') as handle:
         handle.write(raw)
-    return {'status': 'captured', 'path': str(destination), 'representation': 'html', 'bytes': len(raw),
+    return {'status': 'captured', 'path': str(destination), 'representation': representation, 'bytes': len(raw),
             'warning': 'Create a reviewed import manifest; download alone is not verified source identity'}
