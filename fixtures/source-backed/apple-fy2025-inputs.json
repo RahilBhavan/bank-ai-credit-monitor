@@ -1,0 +1,51 @@
+{
+  "definition_id": "analytical-fcf-cfo-minus-cash-ppe-v1",
+  "issuer_id": "0000320193",
+  "start": "2024-09-29",
+  "end": "2025-09-27",
+  "unit": "USD",
+  "source_kind": "real_source",
+  "inputs": {
+    "operating_cash_flow": {
+      "status": "selected",
+      "value": "111482000000",
+      "fact": {
+        "accession": "0000320193-25-000079",
+        "context": "consolidated_entity",
+        "end": "2025-09-27",
+        "filed_date": "2025-10-31",
+        "issuer_id": "0000320193",
+        "metric": "operating_cash_flow",
+        "sign_rule": "signed_cash_flow",
+        "source_pointer": "/facts/us-gaap/NetCashProvidedByUsedInOperatingActivities/units/USD/130",
+        "source_sha256": "73a86c6aedc31f77cac2ea4df5f80f0b3bd7e6eb58bb4e01444fbedf3afb9c43",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm",
+        "start": "2024-09-29",
+        "unit": "USD",
+        "value": "111482000000",
+        "source_kind": "real_source"
+      }
+    },
+    "capital_expenditures": {
+      "status": "selected",
+      "value": "12715000000",
+      "fact": {
+        "accession": "0000320193-25-000079",
+        "context": "consolidated_entity",
+        "end": "2025-09-27",
+        "filed_date": "2025-10-31",
+        "issuer_id": "0000320193",
+        "metric": "capital_expenditures",
+        "sign_rule": "positive_payment",
+        "source_pointer": "/facts/us-gaap/PaymentsToAcquirePropertyPlantAndEquipment/units/USD/101",
+        "source_sha256": "73a86c6aedc31f77cac2ea4df5f80f0b3bd7e6eb58bb4e01444fbedf3afb9c43",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm",
+        "start": "2024-09-29",
+        "unit": "USD",
+        "value": "12715000000",
+        "source_kind": "real_source"
+      }
+    }
+  },
+  "status": "computed"
+}
